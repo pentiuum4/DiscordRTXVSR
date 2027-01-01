@@ -2,7 +2,7 @@
 
 Enables **NVIDIA RTX Video Super Resolution** for streams in the Discord desktop app.
 
-[Русская версия](#русский) · [Download](https://github.com/pentiuum4/DiscordRTXVSR/releases/latest)
+[Download](https://github.com/pentiuum4/DiscordRTXVSR/releases/latest)
 
 ![DiscordRTXVSR window](docs/window-en.png)
 
@@ -52,58 +52,3 @@ Turn on the status indicator in the NVIDIA App's Super Resolution settings and o
 - The program changes `app.asar` in Discord's `resources` folder, and the plugin changes `resources/app/index.js`. Both undo their change when removed.
 - Modifying the Discord client is against Discord's Terms of Service. Use at your own risk.
 - Not affiliated with Discord or NVIDIA.
-
----
-
-## Русский
-
-[Скачать](https://github.com/pentiuum4/DiscordRTXVSR/releases/latest)
-
-![Окно DiscordRTXVSR](docs/window-ru.png)
-
-Включает **NVIDIA RTX Video Super Resolution** на стримах в приложении Discord.
-
-Движок Discord умеет RTX VSR, но эта функция в нём выключена (`NvidiaVpSuperResolution`). Поэтому RTX HDR на стриме может работать, а Super Resolution в NVIDIA App остаётся «Неактивно». Мод включает её при запуске Discord. Само улучшение картинки делает драйвер NVIDIA.
-
-### Что нужно
-
-- Windows 10 или 11 и видеокарта NVIDIA RTX. Версии для Linux и macOS нет: RTX VSR работает через драйвер NVIDIA для Windows
-- Включённое аппаратное ускорение в Discord
-- NVIDIA App → Система → Видео → Улучшение видео RTX → **Super Resolution: Вкл.**
-
-### Установка
-
-Выбери **один** способ.
-
-**Программа (обычный Discord, Vencord)**
-
-1. Скачай ZIP из Releases, распакуй, запусти `DiscordRTXVSR-Setup.exe` и нажми **Установить**.
-2. Включи переключатель. Если Discord запущен, программа попросит закрыть его через трей и потом сама откроет снова.
-
-Программа также проверяет видеокарту, настройки NVIDIA и Discord и подсказывает, чего не хватает. Удаляется через Параметры Windows → Приложения, мод при этом тоже выключается.
-
-Файл не подписан, поэтому Windows SmartScreen может предупредить о неизвестном издателе. Его можно собрать самому через `build.ps1`, ничего ставить для этого не нужно.
-
-**Плагин для BetterDiscord**
-
-1. Скачай `DiscordRTXVSR.plugin.js` из Releases и положи в папку плагинов BetterDiscord.
-2. Включи его в настройках и согласись на перезапуск Discord.
-
-Удаление: выключи плагин и перезапусти Discord.
-
-### Языки
-
-Программа берёт язык Windows, поменять его можно в меню в окне. Всего 18 языков, каждый лежит отдельным файлом в папке `lang`. Носители языков переводы не проверяли, исправления приветствуются. Чтобы добавить язык, скопируй `lang/en.json`, переведи и запусти `build.ps1`.
-
-### Как проверить
-
-Включи индикатор состояния в настройках Super Resolution в NVIDIA App и открой стрим **на весь экран**. В углу появится значок `RTX VSR`. VSR работает, только когда картинка на экране больше самого стрима, например 720p на мониторе 1440p. Стрим 1440p на мониторе 1440p не увеличивается.
-
-### Важно
-
-- VSR дополнительно нагружает видеокарту.
-- Новый Discord (Phoenix, на Rust) не поддерживается: у него другой движок.
-- Если после обновления Discord перестало работать, открой программу и снова включи переключатель. С плагином достаточно ещё раз перезапустить Discord.
-- Программа меняет `app.asar` в папке `resources`, плагин меняет `resources/app/index.js`. При удалении оба возвращают всё как было.
-- Модификация клиента нарушает правила Discord. Используй на свой риск.
-- Проект не связан с Discord и NVIDIA.
