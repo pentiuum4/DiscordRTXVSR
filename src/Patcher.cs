@@ -40,6 +40,12 @@ namespace DiscordRtxVsr
         }
     }
 
+    struct Features
+    {
+        public bool Vsr, Framegen;
+        public bool Any { get { return Vsr || Framegen; } }
+    }
+
     /// <summary>
     /// Discord ships its engine with the NvidiaVpSuperResolution feature off. It can only be turned on
     /// while Discord starts, so a line (src/patch.js) is added in front of Discord's startup code.
@@ -52,14 +58,23 @@ namespace DiscordRtxVsr
         const int SmallAsar = 10000;
         static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
 
-        public static bool IsInstalled(string appDir)
+        const string FramegenMark = "/*framegen*/";
+
+        /// <summary>What is switched on in this version of Discord.</summary>
+        public static Features Read(string appDir)
         {
             var res = Path.Combine(appDir, "resources");
-            if (FindLoader(res) != null) return true;
-            var bd = BetterDiscordIndex(res);
-            if (bd != null) return File.ReadAllText(bd).Contains(Mark);
-            var asar = Path.Combine(res, "app.asar");
-            return IsSmall(asar) && ReadShared(asar).Contains(Mark);
+            var file = FindLoader(res) ?? BetterDiscordIndex(res) ?? Path.Combine(res, "app.asar");
+            var code = IsSmall(file) ? ReadShared(file) : "";
+            return new Features { Vsr = code.Contains("NvidiaVpSuperResolution"), Framegen = code.Contains(FramegenMark) };
+        }
+
+        static string Patch(Features on, string framegenFile)
+        {
+            var vsr = Resource("patch.js").Replace(Mark, "").Trim();
+            var framegen = FramegenMark + "try{require(" + new JavaScriptSerializer().Serialize(framegenFile) +
+                ")}catch(e){console.error(\"[RTX FG]\",e)}";
+            return Mark + (on.Vsr ? vsr : "") + (on.Vsr && on.Framegen ? ";" : "") + (on.Framegen ? framegen : "") + Mark + "\n";
         }
 
         /// <summary>BetterDiscord starts from a plain file, everything else is locked while Discord runs.</summary>
@@ -69,15 +84,25 @@ namespace DiscordRtxVsr
             return FindLoader(res) != null || BetterDiscordIndex(res) == null;
         }
 
-        public static void Install(string appDir)
+        public static void Apply(string appDir, Features on, string framegenFile)
+        {
+            if (on.Any) Install(appDir, Patch(on, framegenFile)); else Uninstall(appDir);
+        }
+
+        static void Install(string appDir, string patch)
         {
             var res = Path.Combine(appDir, "resources");
-            if (FindLoader(res) != null) return;
+            var loader = FindLoader(res);
+            if (loader != null)
+            {
+                EditSmallAsar(loader, code => patch + RemovePatch(code));
+                return;
+            }
 
             var bd = BetterDiscordIndex(res);
             if (bd != null)
             {
-                File.WriteAllText(bd, Resource("patch.js") + RemovePatch(File.ReadAllText(bd)), Utf8);
+                File.WriteAllText(bd, patch + RemovePatch(File.ReadAllText(bd)), Utf8);
                 return;
             }
 
@@ -85,7 +110,7 @@ namespace DiscordRtxVsr
             if (!File.Exists(asar)) throw new FileNotFoundException("app.asar not found in " + res);
             if (IsSmall(asar))
             {
-                EditSmallAsar(asar, code => Resource("patch.js") + RemovePatch(code));
+                EditSmallAsar(asar, code => patch + RemovePatch(code));
                 return;
             }
 
@@ -98,7 +123,7 @@ namespace DiscordRtxVsr
             {
                 WriteAsar(asar, new Dictionary<string, string>
                 {
-                    { "index.js", Resource("patch.js") + Resource("loader.js") },
+                    { "index.js", patch + Resource("loader.js") },
                     { "package.json", new JavaScriptSerializer().Serialize(new { name = name, main = "index.js" }) }
                 });
             }
@@ -110,7 +135,7 @@ namespace DiscordRtxVsr
             }
         }
 
-        public static void Uninstall(string appDir)
+        static void Uninstall(string appDir)
         {
             var res = Path.Combine(appDir, "resources");
             var loader = FindLoader(res);

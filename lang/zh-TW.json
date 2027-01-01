@@ -48,5 +48,14 @@
   "NoAcceleration": "Discord 的硬體加速已關閉",
   "NoAccelerationDetail": "VSR 需要硬體加速,請在 Discord 設定中開啟。",
   "Screen": "螢幕:{0}",
-  "ScreenDetail": "請以全螢幕開啟他人的直播。只有直播解析度小於螢幕時 VSR 才會啟動:在 1440p 螢幕上觀看 1440p 直播不會放大。測試時可請直播主改用 720p。"
+  "ScreenDetail": "請以全螢幕開啟他人的直播。只有直播解析度小於螢幕時 VSR 才會啟動:在 1440p 螢幕上觀看 1440p 直播不會放大。測試時可請直播主改用 720p。",
+  "FgToggle": "Frame generation x2",
+  "FgHint": "為不超過 30 FPS 的直播補充畫格。實驗性功能。",
+  "FgActive": "畫格生成正在執行:{0} → {1} FPS",
+  "FgReady": "畫格生成已就緒",
+  "FgReadyDetail": "觀看不超過 30 FPS 的直播時自動啟動,不影響 60 FPS 直播。",
+  "FgSlow": "顯示卡效能不足,畫格生成已暫停",
+  "FgSlowDetail": "直播照常播放,稍後會再次嘗試。",
+  "FgError": "畫格生成已停止",
+  "FgRestart": "重新啟動 Discord 後,畫格生成的變更才會生效"
 }

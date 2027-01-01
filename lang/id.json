@@ -48,5 +48,14 @@
   "NoAcceleration": "Akselerasi perangkat keras nonaktif di Discord",
   "NoAccelerationDetail": "Aktifkan di pengaturan Discord, VSR membutuhkannya.",
   "Screen": "Layar: {0}",
-  "ScreenDetail": "Buka stream orang lain dalam layar penuh. VSR hanya berjalan jika stream lebih kecil dari layar: stream 1440p di layar 1440p tidak diperbesar. Untuk mencoba, minta streamer memakai 720p."
+  "ScreenDetail": "Buka stream orang lain dalam layar penuh. VSR hanya berjalan jika stream lebih kecil dari layar: stream 1440p di layar 1440p tidak diperbesar. Untuk mencoba, minta streamer memakai 720p.",
+  "FgToggle": "Frame generation x2",
+  "FgHint": "Menambah frame pada stream hingga 30 FPS. Eksperimental.",
+  "FgActive": "Pembuatan frame berjalan: {0} → {1} FPS",
+  "FgReady": "Pembuatan frame siap",
+  "FgReadyDetail": "Aktif sendiri pada stream hingga 30 FPS. Stream 60 FPS tidak disentuh.",
+  "FgSlow": "Kartu grafis tidak sanggup, pembuatan frame dijeda",
+  "FgSlowDetail": "Stream berjalan seperti biasa. Akan segera dicoba lagi.",
+  "FgError": "Pembuatan frame berhenti",
+  "FgRestart": "Perubahan pembuatan frame berlaku setelah Discord dibuka ulang"
 }

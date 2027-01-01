@@ -48,5 +48,14 @@
   "NoAcceleration": "A aceleração de hardware está desativada no Discord",
   "NoAccelerationDetail": "Ative nas configurações do Discord, o VSR precisa dela.",
   "Screen": "Tela: {0}",
-  "ScreenDetail": "Abra a transmissão de alguém em tela cheia. O VSR só liga se a transmissão for menor que a tela: 1440p em uma tela 1440p não é ampliado. Para testar, peça ao streamer para usar 720p."
+  "ScreenDetail": "Abra a transmissão de alguém em tela cheia. O VSR só liga se a transmissão for menor que a tela: 1440p em uma tela 1440p não é ampliado. Para testar, peça ao streamer para usar 720p.",
+  "FgToggle": "Frame generation x2",
+  "FgHint": "Adiciona quadros a transmissões de até 30 FPS. Experimental.",
+  "FgActive": "Geração de quadros ativa: {0} → {1} FPS",
+  "FgReady": "A geração de quadros está pronta",
+  "FgReadyDetail": "Liga sozinha em transmissões de até 30 FPS. Não mexe nas de 60 FPS.",
+  "FgSlow": "A placa de vídeo não dá conta, geração de quadros em pausa",
+  "FgSlowDetail": "A transmissão continua normalmente. Em breve haverá nova tentativa.",
+  "FgError": "A geração de quadros parou",
+  "FgRestart": "A geração de quadros muda depois de reiniciar o Discord"
 }

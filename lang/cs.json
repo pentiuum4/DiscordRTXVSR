@@ -48,5 +48,14 @@
   "NoAcceleration": "V Discordu je vypnutá hardwarová akcelerace",
   "NoAccelerationDetail": "Zapni ji v nastavení Discordu, VSR ji potřebuje.",
   "Screen": "Obrazovka: {0}",
-  "ScreenDetail": "Otevři cizí stream na celou obrazovku. VSR se zapne, jen když je stream menší než obrazovka: 1440p na obrazovce 1440p se nezvětšuje. Pro test popros streamera o 720p."
+  "ScreenDetail": "Otevři cizí stream na celou obrazovku. VSR se zapne, jen když je stream menší než obrazovka: 1440p na obrazovce 1440p se nezvětšuje. Pro test popros streamera o 720p.",
+  "FgToggle": "Frame generation x2",
+  "FgHint": "Doplňuje snímky u streamů do 30 FPS. Experimentální.",
+  "FgActive": "Generování snímků běží: {0} → {1} FPS",
+  "FgReady": "Generování snímků je připravené",
+  "FgReadyDetail": "Zapne se samo u streamů do 30 FPS. Streamů s 60 FPS se nedotkne.",
+  "FgSlow": "Grafická karta nestíhá, generování snímků je pozastavené",
+  "FgSlowDetail": "Stream běží jako obvykle. Brzy proběhne další pokus.",
+  "FgError": "Generování snímků se zastavilo",
+  "FgRestart": "Generování snímků se změní po restartu Discordu"
 }

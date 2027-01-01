@@ -48,5 +48,14 @@
   "NoAcceleration": "Discord'da donanım hızlandırma kapalı",
   "NoAccelerationDetail": "Discord ayarlarından aç, VSR buna ihtiyaç duyar.",
   "Screen": "Ekran: {0}",
-  "ScreenDetail": "Birinin yayınını tam ekran aç. VSR yalnızca yayın ekrandan küçükse çalışır: 1440p ekranda 1440p yayın büyütülmez. Denemek için yayıncıdan 720p kullanmasını iste."
+  "ScreenDetail": "Birinin yayınını tam ekran aç. VSR yalnızca yayın ekrandan küçükse çalışır: 1440p ekranda 1440p yayın büyütülmez. Denemek için yayıncıdan 720p kullanmasını iste.",
+  "FgToggle": "Frame generation x2",
+  "FgHint": "30 FPS'ye kadar yayınlara kare ekler. Deneysel.",
+  "FgActive": "Kare üretimi çalışıyor: {0} → {1} FPS",
+  "FgReady": "Kare üretimi hazır",
+  "FgReadyDetail": "30 FPS'ye kadar yayınlarda kendiliğinden başlar. 60 FPS yayınlara dokunmaz.",
+  "FgSlow": "Ekran kartı yetişemiyor, kare üretimi duraklatıldı",
+  "FgSlowDetail": "Yayın normal şekilde sürüyor. Yakında yeniden denenecek.",
+  "FgError": "Kare üretimi durdu",
+  "FgRestart": "Kare üretimi Discord yeniden başlayınca değişir"
 }

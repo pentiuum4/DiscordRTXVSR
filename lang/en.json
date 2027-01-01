@@ -48,5 +48,14 @@
   "NoAcceleration": "Hardware acceleration is off in Discord",
   "NoAccelerationDetail": "Turn it on in Discord settings, VSR needs it.",
   "Screen": "Screen: {0}",
-  "ScreenDetail": "Open someone's stream full screen. VSR only starts when the stream is smaller than the screen: a 1440p stream on a 1440p screen is not upscaled. To test it, ask the streamer to use 720p."
+  "ScreenDetail": "Open someone's stream full screen. VSR only starts when the stream is smaller than the screen: a 1440p stream on a 1440p screen is not upscaled. To test it, ask the streamer to use 720p.",
+  "FgToggle": "Frame generation x2",
+  "FgHint": "Doubles the frame rate of streams of up to 30 FPS. Experimental.",
+  "FgActive": "Frame generation is running: {0} → {1} FPS",
+  "FgReady": "Frame generation is ready",
+  "FgReadyDetail": "Starts by itself on streams of up to 30 FPS. Leaves 60 FPS streams alone.",
+  "FgSlow": "The graphics card cannot keep up, frame generation is paused",
+  "FgSlowDetail": "The stream plays as usual. Frame generation will try again soon.",
+  "FgError": "Frame generation stopped",
+  "FgRestart": "Frame generation changes after Discord restarts"
 }

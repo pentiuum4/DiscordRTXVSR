@@ -48,5 +48,14 @@
   "NoAcceleration": "Die Hardwarebeschleunigung ist in Discord aus",
   "NoAccelerationDetail": "Schalte sie in den Discord-Einstellungen ein, VSR braucht sie.",
   "Screen": "Bildschirm: {0}",
-  "ScreenDetail": "Öffne einen fremden Stream im Vollbild. VSR startet nur, wenn der Stream kleiner als der Bildschirm ist: Ein 1440p-Stream auf einem 1440p-Bildschirm wird nicht hochskaliert. Bitte zum Testen den Streamer um 720p."
+  "ScreenDetail": "Öffne einen fremden Stream im Vollbild. VSR startet nur, wenn der Stream kleiner als der Bildschirm ist: Ein 1440p-Stream auf einem 1440p-Bildschirm wird nicht hochskaliert. Bitte zum Testen den Streamer um 720p.",
+  "FgToggle": "Bildgenerierung x2",
+  "FgHint": "Verdoppelt die Bildrate von Streams bis 30 FPS. Experimentell.",
+  "FgActive": "Bildgenerierung läuft: {0} → {1} FPS",
+  "FgReady": "Bildgenerierung ist bereit",
+  "FgReadyDetail": "Startet von selbst bei Streams bis 30 FPS. Streams mit 60 FPS bleiben unverändert.",
+  "FgSlow": "Die Grafikkarte kommt nicht mit, Bildgenerierung pausiert",
+  "FgSlowDetail": "Der Stream läuft normal weiter. Bald folgt ein neuer Versuch.",
+  "FgError": "Bildgenerierung wurde beendet",
+  "FgRestart": "Die Bildgenerierung ändert sich nach einem Neustart von Discord"
 }

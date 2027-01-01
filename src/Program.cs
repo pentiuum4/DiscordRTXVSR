@@ -12,7 +12,7 @@ using System.Windows.Media;
 
 [assembly: AssemblyTitle("Discord RTX VSR")]
 [assembly: AssemblyProduct("Discord RTX VSR")]
-[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
 
 namespace DiscordRtxVsr
 {
@@ -20,28 +20,29 @@ namespace DiscordRtxVsr
     {
         readonly string baseDir;
         readonly Window window;
-        readonly CheckBox toggle;
-        readonly TextBlock state;
+        readonly CheckBox toggle, framegen;
+        readonly TextBlock state, framegenState;
         readonly StackPanel checks;
         readonly Button cancel, start, copy;
         Snapshot snapshot;
         CancellationTokenSource waiting;
         bool busy, updating;
+        int changes;
 
         [STAThread]
         static int Main(string[] args)
         {
             // Hidden options for tests: --root <folder with Discord folders> --lang <code>
-            //                           --install | --uninstall | --report <file> | --window setup|main
+            //                           --install [--framegen] | --framegen | --uninstall | --report <file> | --window setup|main
             var lang = Array.IndexOf(args, "--lang");
             if (lang >= 0) Text.Load(args[lang + 1]);
             var root = Array.IndexOf(args, "--root");
             var baseDir = root >= 0 ? args[root + 1] : Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             var report = Array.IndexOf(args, "--report");
             if (report >= 0) { File.WriteAllText(args[report + 1], Report(Diagnostics.Take(baseDir))); return 0; }
-            if (args.Contains("--install") || args.Contains("--uninstall"))
+            if (args.Contains("--install") || args.Contains("--uninstall") || args.Contains("--framegen"))
             {
-                try { Apply(baseDir, args.Contains("--install")); return 0; }
+                try { Apply(baseDir, new Features { Vsr = args.Contains("--install"), Framegen = args.Contains("--framegen") }); return 0; }
                 catch (Exception e) { Trace.WriteLine(e); return 1; }
             }
             var app = new Application();
@@ -60,6 +61,8 @@ namespace DiscordRtxVsr
             window = LoadWindow("Window.xaml");
             toggle = Find<CheckBox>("Toggle");
             state = Find<TextBlock>("State");
+            framegen = Find<CheckBox>("Framegen");
+            framegenState = Find<TextBlock>("FramegenState");
             checks = Find<StackPanel>("Checks");
             cancel = Find<Button>("Cancel");
             start = Find<Button>("Start");
@@ -71,6 +74,8 @@ namespace DiscordRtxVsr
                 Find<TextBlock>("ToggleTitle").Text = Text.Toggle;
                 Find<TextBlock>("ChecksTitle").Text = Text.Checks;
                 System.Windows.Automation.AutomationProperties.SetName(toggle, Text.Toggle);
+                Find<TextBlock>("FramegenTitle").Text = Text.FgToggle;
+                System.Windows.Automation.AutomationProperties.SetName(framegen, Text.FgToggle);
                 cancel.Content = Text.Cancel;
                 start.Content = Text.StartDiscord;
                 copy.Content = Text.Copy;
@@ -80,8 +85,11 @@ namespace DiscordRtxVsr
             AddLanguageMenu(Find<Button>("Language"), async () => { localize(); await Update(); });
 
             // Not Click: screen readers flip the switch without raising it.
-            toggle.Checked += async (s, e) => { if (!updating) await Switch(true); };
-            toggle.Unchecked += async (s, e) => { if (!updating) await Switch(false); };
+            foreach (var box in new[] { toggle, framegen })
+            {
+                box.Checked += async (s, e) => { if (!updating) await Switch(); };
+                box.Unchecked += async (s, e) => { if (!updating) await Switch(); };
+            }
             cancel.Click += (s, e) => { if (waiting != null) waiting.Cancel(); };
             refresh.Click += async (s, e) => await Update();
             start.Click += (s, e) => StartDiscord();
@@ -96,6 +104,9 @@ namespace DiscordRtxVsr
             window.Loaded += async (s, e) =>
             {
                 await Update();
+                // Bring the files of an older version up to date.
+                if (snapshot != null && snapshot.On.Framegen)
+                    try { await Task.Run(() => Framegen.Write(baseDir)); } catch (IOException x) { Trace.WriteLine(x); }
                 // Discord may be started or closed while the window is open.
                 while (true) { await Task.Delay(4000); if (!busy) await Update(); }
             };
@@ -140,25 +151,33 @@ namespace DiscordRtxVsr
         async Task Update()
         {
             Snapshot s;
+            var before = changes;
             try { s = await Task.Run(() => Diagnostics.Take(baseDir)); }
             catch (Exception e) { state.Text = Text.Failed + e.Message; return; }
+            // A switch was flipped while this was being collected, so it is out of date.
+            if (before != changes) return;
             snapshot = s;
             checks.Children.Clear();
             foreach (var c in s.Checks) checks.Children.Add(Row(c));
             start.Visibility = s.Installs.Count > 0 && !s.ClassicRunning && !s.PhoenixRunning ? Visibility.Visible : Visibility.Collapsed;
             if (busy) return;
-            toggle.IsEnabled = s.Installs.Any(i => i.AppDir != null);
+            toggle.IsEnabled = framegen.IsEnabled = s.Installs.Any(i => i.AppDir != null);
             updating = true;
-            toggle.IsChecked = s.Installed;
+            toggle.IsChecked = s.On.Vsr;
+            framegen.IsChecked = s.On.Framegen;
             updating = false;
-            state.Text = s.Installed ? Text.On : Text.Off;
+            state.Text = s.On.Vsr ? Text.On : Text.Off;
+            framegenState.Text = Text.FgHint;
         }
 
-        async Task Switch(bool on)
+        async Task Switch()
         {
             if (busy) return;
             busy = true;
-            toggle.IsEnabled = false;
+            changes++;
+            var on = new Features { Vsr = toggle.IsChecked == true, Framegen = framegen.IsChecked == true };
+            var state = on.Framegen != snapshot.On.Framegen ? framegenState : this.state;
+            toggle.IsEnabled = framegen.IsEnabled = false;
             string error = null;
             try
             {
@@ -182,14 +201,16 @@ namespace DiscordRtxVsr
             catch (Exception e) { error = Text.Failed + e.Message; }
             cancel.Visibility = Visibility.Collapsed;
             busy = false;
+            changes++;
             await Update();
             if (error != null) state.Text = error;
         }
 
-        public static void Apply(string baseDir, bool on)
+        public static void Apply(string baseDir, Features on)
         {
+            if (on.Framegen) Framegen.Write(baseDir);
             foreach (var install in DiscordInstall.FindAll(baseDir).Where(i => i.AppDir != null))
-                if (on) Patcher.Install(install.AppDir); else Patcher.Uninstall(install.AppDir);
+                Patcher.Apply(install.AppDir, on, Framegen.MainFile(baseDir));
         }
 
         void StartDiscord()

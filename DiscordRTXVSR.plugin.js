@@ -2,8 +2,8 @@
  * @name DiscordRTXVSR
  * @author pentiuum4
  * @authorLink https://github.com/pentiuum4
- * @version 1.2.0
- * @description Enables NVIDIA RTX Video Super Resolution for streams and videos in Discord. Requires an RTX GPU, Windows and one Discord restart. | Включает RTX Video Super Resolution в Discord.
+ * @version 1.3.0
+ * @description Enables NVIDIA RTX Video Super Resolution for streams and videos in Discord. Requires an RTX GPU, Windows and one Discord restart.
  * @website https://github.com/pentiuum4/DiscordRTXVSR
  * @source https://github.com/pentiuum4/DiscordRTXVSR/blob/main/DiscordRTXVSR.plugin.js
  */

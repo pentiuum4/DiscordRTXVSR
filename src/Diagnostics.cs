@@ -21,7 +21,7 @@ namespace DiscordRtxVsr
     class Snapshot
     {
         public List<DiscordInstall> Installs;
-        public bool Installed;          // every classic client is patched
+        public Features On;             // what is switched on in every classic client
         public bool ClassicRunning;
         public bool PhoenixRunning;
         public bool? Active;            // feature is on in the running video process, null if it is not running
@@ -41,7 +41,9 @@ namespace DiscordRtxVsr
         {
             var s = new Snapshot { Installs = DiscordInstall.FindAll(baseDir) };
             var classic = s.Installs.Where(i => i.AppDir != null).ToList();
-            s.Installed = classic.Count > 0 && classic.All(i => Patcher.IsInstalled(i.AppDir));
+            var states = classic.Select(i => Patcher.Read(i.AppDir)).ToList();
+            s.On = new Features { Vsr = states.Count > 0 && states.All(f => f.Vsr), Framegen = states.Count > 0 && states.All(f => f.Framegen) };
+            var running = new List<int>();
 
             foreach (var p in Processes())
             {
@@ -50,12 +52,15 @@ namespace DiscordRtxVsr
                 if (p.Item1.IndexOf(@"\phoenix-", StringComparison.OrdinalIgnoreCase) >= 0) s.PhoenixRunning = true;
                 if (p.Item1.IndexOf(@"\app-", StringComparison.OrdinalIgnoreCase) < 0) continue;
                 s.ClassicRunning = true;
+                running.Add(p.Item3);
                 if (p.Item2.Contains("--type=gpu-process"))
                     s.Active = s.Active != false && p.Item2.Contains(Feature);
             }
 
             s.Checks.Add(ClientCheck(s, classic));
             if (classic.Count > 0) s.Checks.Add(ModCheck(s));
+            var framegen = FramegenCheck(s, Framegen.Read(baseDir, running));
+            if (framegen != null) s.Checks.Add(framegen);
             s.Checks.Add(GpuCheck());
             s.Checks.Add(DriverCheck());
             if (SystemInformation.PowerStatus.PowerLineStatus == PowerLineStatus.Offline)
@@ -79,13 +84,28 @@ namespace DiscordRtxVsr
 
         static Check ModCheck(Snapshot s)
         {
-            if (!s.Installed)
+            if (!s.On.Vsr)
                 return s.Active == true
                     ? new Check(Level.Warning, Text.ModOffRestart, Text.RestartDetail)
                     : new Check(Level.Info, Text.ModOff, Text.ModOffDetail);
             if (s.Active == true) return new Check(Level.Ok, Text.ModActive, Text.ModActiveDetail);
             if (s.Active == false) return new Check(Level.Warning, Text.ModNeedsRestart, Text.RestartDetail);
             return new Check(Level.Ok, Text.ModInstalled, Text.ModInstalledDetail);
+        }
+
+        static Check FramegenCheck(Snapshot s, Framegen.Status status)
+        {
+            if (!s.On.Framegen) return status == null ? null : new Check(Level.Warning, Text.FgRestart, Text.RestartDetail);
+            if (status == null)
+                return s.ClassicRunning
+                    ? new Check(Level.Warning, Text.FgRestart, Text.RestartDetail)
+                    : new Check(Level.Ok, Text.FgReady, Text.FgReadyDetail);
+            if (status.error != null) return new Check(Level.Error, Text.FgError, status.error);
+            var stream = status.streams.FirstOrDefault(f => f.@in > 0);
+            if (stream == null) return new Check(Level.Ok, Text.FgReady, Text.FgReadyDetail);
+            return stream.slow
+                ? new Check(Level.Warning, Text.FgSlow, Text.FgSlowDetail)
+                : new Check(Level.Ok, string.Format(Text.FgActive, stream.@in, stream.@out), Text.FgReadyDetail);
         }
 
         static Check GpuCheck()
@@ -145,15 +165,15 @@ namespace DiscordRtxVsr
             return file.StartsWith(dir.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase);
         }
 
-        /// <summary>Path and command line of every running Discord process.</summary>
-        static List<Tuple<string, string>> Processes()
+        /// <summary>Path, command line and id of every running Discord process.</summary>
+        static List<Tuple<string, string, int>> Processes()
         {
-            var result = new List<Tuple<string, string>>();
+            var result = new List<Tuple<string, string, int>>();
             using (var q = new ManagementObjectSearcher(
-                "SELECT ExecutablePath, CommandLine FROM Win32_Process WHERE Name LIKE 'Discord%.exe'"))
+                "SELECT ProcessId, ExecutablePath, CommandLine FROM Win32_Process WHERE Name LIKE 'Discord%.exe'"))
                 foreach (var o in q.Get())
                     if (o["ExecutablePath"] != null)
-                        result.Add(Tuple.Create((string)o["ExecutablePath"], Convert.ToString(o["CommandLine"])));
+                        result.Add(Tuple.Create((string)o["ExecutablePath"], Convert.ToString(o["CommandLine"]), Convert.ToInt32(o["ProcessId"])));
             return result;
         }
     }

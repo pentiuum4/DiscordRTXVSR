@@ -1,6 +1,6 @@
 # DiscordRTXVSR
 
-Enables **NVIDIA RTX Video Super Resolution** for streams in the Discord desktop app.
+Enables **NVIDIA RTX Video Super Resolution** for streams in the Discord desktop app, and can double their frame rate.
 
 [Download](https://github.com/pentiuum4/DiscordRTXVSR/releases/latest)
 
@@ -33,6 +33,19 @@ The file is not signed, so Windows SmartScreen may warn about an unknown publish
 2. Enable it in Settings → Plugins and restart Discord when asked.
 
 To remove it, disable the plugin and restart Discord.
+
+## Frame generation (experimental)
+
+The second switch doubles the frame rate of streams of up to 30 FPS, so 30 FPS becomes 60 and 20 becomes 40. A small neural network draws one new frame between every two real ones, on your graphics card.
+
+- It starts by itself and leaves 60 FPS streams alone. The new frames still go through the NVIDIA driver, so VSR can upscale them.
+- The picture is shown a little later: about 25 ms on an even 30 FPS stream, up to 55 ms on a stream that loses frames.
+- A game's interface is kept in place while the camera moves. Fast motion can still leave slight ghosting around objects.
+- If the graphics card cannot keep up, the stream plays as usual.
+- Measured on an RTX 5070 with a 720p stream: about 11% GPU load, 15 W, 0.6 GB of video memory and 0.8 GB of RAM, only while such a stream is open. If you play a heavy game at the same time, turn it off.
+- Only the program has it, the BetterDiscord plugin does not.
+
+It uses [FlyHigh Engine](https://github.com/getflyhigh/flyhigh-engine) by getflyhigh, unmodified: code under Apache 2.0, the FlyHighFG2 network under **CC BY-NC 4.0**. Because of the network, this program may not be sold or used commercially. The licenses are in `framegen/engine`.
 
 ## Languages
 

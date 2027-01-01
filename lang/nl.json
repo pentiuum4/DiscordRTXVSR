@@ -48,5 +48,14 @@
   "NoAcceleration": "Hardwareversnelling staat uit in Discord",
   "NoAccelerationDetail": "Zet het aan in de Discord-instellingen, VSR heeft het nodig.",
   "Screen": "Scherm: {0}",
-  "ScreenDetail": "Open iemands stream op volledig scherm. VSR start alleen als de stream kleiner is dan het scherm: 1440p op een 1440p-scherm wordt niet vergroot. Vraag de streamer om 720p om het te testen."
+  "ScreenDetail": "Open iemands stream op volledig scherm. VSR start alleen als de stream kleiner is dan het scherm: 1440p op een 1440p-scherm wordt niet vergroot. Vraag de streamer om 720p om het te testen.",
+  "FgToggle": "Frame generation x2",
+  "FgHint": "Voegt beelden toe aan streams tot 30 FPS. Experimenteel.",
+  "FgActive": "Beeldgeneratie actief: {0} → {1} FPS",
+  "FgReady": "Beeldgeneratie is klaar",
+  "FgReadyDetail": "Start vanzelf bij streams tot 30 FPS. Streams van 60 FPS blijven onaangeroerd.",
+  "FgSlow": "De videokaart houdt het niet bij, beeldgeneratie gepauzeerd",
+  "FgSlowDetail": "De stream loopt gewoon door. Binnenkort volgt een nieuwe poging.",
+  "FgError": "Beeldgeneratie is gestopt",
+  "FgRestart": "Beeldgeneratie verandert nadat Discord opnieuw is gestart"
 }

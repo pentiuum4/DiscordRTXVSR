@@ -48,5 +48,14 @@
   "NoAcceleration": "Akceleracja sprzętowa jest wyłączona w Discordzie",
   "NoAccelerationDetail": "Włącz ją w ustawieniach Discorda, VSR jej wymaga.",
   "Screen": "Ekran: {0}",
-  "ScreenDetail": "Otwórz czyjś stream na pełnym ekranie. VSR włącza się tylko wtedy, gdy stream jest mniejszy od ekranu: 1440p na ekranie 1440p nie jest powiększane. Aby to sprawdzić, poproś streamera o 720p."
+  "ScreenDetail": "Otwórz czyjś stream na pełnym ekranie. VSR włącza się tylko wtedy, gdy stream jest mniejszy od ekranu: 1440p na ekranie 1440p nie jest powiększane. Aby to sprawdzić, poproś streamera o 720p.",
+  "FgToggle": "Frame generation x2",
+  "FgHint": "Dodaje klatki do streamów do 30 FPS. Eksperymentalne.",
+  "FgActive": "Generowanie klatek działa: {0} → {1} FPS",
+  "FgReady": "Generowanie klatek jest gotowe",
+  "FgReadyDetail": "Włącza się samo na streamach do 30 FPS. Streamów 60 FPS nie rusza.",
+  "FgSlow": "Karta graficzna nie nadąża, generowanie klatek wstrzymane",
+  "FgSlowDetail": "Stream działa jak zwykle. Wkrótce nastąpi kolejna próba.",
+  "FgError": "Generowanie klatek zatrzymało się",
+  "FgRestart": "Generowanie klatek zmieni się po ponownym uruchomieniu Discorda"
 }

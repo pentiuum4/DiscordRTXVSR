@@ -7,8 +7,10 @@ if (-not $plugin.Contains($patch)) { throw 'The patch in DiscordRTXVSR.plugin.js
 
 $net = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
 $languages = Get-ChildItem lang\*.json | ForEach-Object { "/resource:lang\$($_.Name),lang.$($_.Name)" }
+$framegen = Get-ChildItem framegen -Recurse -File | Where-Object Name -ne 'status.json' | ForEach-Object {
+    $name = $_.FullName.Substring($PSScriptRoot.Length + 1).Replace('\', '/'); "/resource:$($_.FullName),$name" }
 & "$net\csc.exe" /nologo /nowarn:649 /target:winexe /platform:anycpu /optimize /codepage:65001 /out:DiscordRTXVSR-Setup.exe `
-    $languages /win32manifest:src\app.manifest /win32icon:src\app.ico `
+    $languages $framegen /win32manifest:src\app.manifest /win32icon:src\app.ico `
     /resource:src\patch.js,patch.js /resource:src\loader.js,loader.js /resource:src\Window.xaml,Window.xaml `
     /resource:src\Styles.xaml,Styles.xaml /resource:src\Setup.xaml,Setup.xaml `
     /r:"$net\WPF\PresentationFramework.dll" /r:"$net\WPF\PresentationCore.dll" /r:"$net\WPF\WindowsBase.dll" `

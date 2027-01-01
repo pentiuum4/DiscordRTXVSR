@@ -48,5 +48,14 @@
   "NoAcceleration": "Tăng tốc phần cứng đang tắt trong Discord",
   "NoAccelerationDetail": "Hãy bật trong cài đặt Discord, VSR cần tính năng này.",
   "Screen": "Màn hình: {0}",
-  "ScreenDetail": "Mở stream của người khác ở chế độ toàn màn hình. VSR chỉ chạy khi stream nhỏ hơn màn hình: stream 1440p trên màn hình 1440p không được phóng to. Để thử, hãy nhờ người stream dùng 720p."
+  "ScreenDetail": "Mở stream của người khác ở chế độ toàn màn hình. VSR chỉ chạy khi stream nhỏ hơn màn hình: stream 1440p trên màn hình 1440p không được phóng to. Để thử, hãy nhờ người stream dùng 720p.",
+  "FgToggle": "Frame generation x2",
+  "FgHint": "Thêm khung hình cho stream tối đa 30 FPS. Thử nghiệm.",
+  "FgActive": "Đang tạo khung hình: {0} → {1} FPS",
+  "FgReady": "Tính năng tạo khung hình đã sẵn sàng",
+  "FgReadyDetail": "Tự bật với stream tối đa 30 FPS. Không đụng đến stream 60 FPS.",
+  "FgSlow": "Card đồ họa không theo kịp, tạm dừng tạo khung hình",
+  "FgSlowDetail": "Stream vẫn phát bình thường. Sẽ sớm thử lại.",
+  "FgError": "Tính năng tạo khung hình đã dừng",
+  "FgRestart": "Thay đổi về tạo khung hình có hiệu lực sau khi mở lại Discord"
 }

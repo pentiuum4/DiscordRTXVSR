@@ -48,5 +48,14 @@
   "NoAcceleration": "L'accélération matérielle est désactivée dans Discord",
   "NoAccelerationDetail": "Active-la dans les paramètres de Discord, VSR en a besoin.",
   "Screen": "Écran : {0}",
-  "ScreenDetail": "Ouvre le stream de quelqu'un en plein écran. VSR ne démarre que si le stream est plus petit que l'écran : un stream 1440p sur un écran 1440p n'est pas agrandi. Pour tester, demande au streamer de passer en 720p."
+  "ScreenDetail": "Ouvre le stream de quelqu'un en plein écran. VSR ne démarre que si le stream est plus petit que l'écran : un stream 1440p sur un écran 1440p n'est pas agrandi. Pour tester, demande au streamer de passer en 720p.",
+  "FgToggle": "Frame generation x2",
+  "FgHint": "Ajoute des images aux streams jusqu'à 30 FPS. Expérimental.",
+  "FgActive": "Génération d'images active : {0} → {1} FPS",
+  "FgReady": "La génération d'images est prête",
+  "FgReadyDetail": "Démarre seule sur les streams jusqu'à 30 FPS. Ne touche pas aux streams à 60 FPS.",
+  "FgSlow": "La carte graphique ne suit pas, génération d'images en pause",
+  "FgSlowDetail": "Le stream continue normalement. Un nouvel essai aura lieu bientôt.",
+  "FgError": "La génération d'images s'est arrêtée",
+  "FgRestart": "La génération d'images changera après le redémarrage de Discord"
 }

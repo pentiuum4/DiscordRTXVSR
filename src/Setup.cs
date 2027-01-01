@@ -63,6 +63,15 @@ namespace DiscordRtxVsr
         public static void Install(bool desktop)
         {
             Directory.CreateDirectory(Dir);
+            // An update cannot replace the program while it is open.
+            foreach (var old in Process.GetProcessesByName("DiscordRTXVSR"))
+                try
+                {
+                    if (!string.Equals(old.MainModule.FileName, Exe, StringComparison.OrdinalIgnoreCase)) continue;
+                    old.CloseMainWindow();
+                    old.WaitForExit(5000);
+                }
+                catch (Exception e) { Trace.WriteLine(e); }
             File.Copy(Self, Exe, true);
             CreateLink(StartLink);
             if (desktop) CreateLink(DesktopLink);
@@ -86,10 +95,11 @@ namespace DiscordRtxVsr
             try
             {
                 var locked = DiscordInstall.FindAll(baseDir)
-                    .Where(i => i.AppDir != null && Patcher.IsInstalled(i.AppDir) && Patcher.NeedsDiscordClosed(i.AppDir)).ToList();
+                    .Where(i => i.AppDir != null && Patcher.Read(i.AppDir).Any && Patcher.NeedsDiscordClosed(i.AppDir)).ToList();
                 while (locked.Any(Diagnostics.IsClassicRunning))
                     if (quiet || MessageBox.Show(Text.RemoveClose, AppName, MessageBoxButton.OKCancel, MessageBoxImage.Information) != MessageBoxResult.OK) return false;
-                App.Apply(baseDir, false);
+                App.Apply(baseDir, new Features());
+                Framegen.Delete(baseDir);
                 File.Delete(StartLink);
                 File.Delete(DesktopLink);
                 Registry.CurrentUser.DeleteSubKey(UninstallKey, false);
