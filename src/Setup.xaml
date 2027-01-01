@@ -1,0 +1,17 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Discord RTX VSR" Width="440" SizeToContent="Height" ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen" Background="#1B1C1F" Foreground="#F1F2F4"
+        FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  <StackPanel Margin="28,26">
+    <DockPanel>
+      <Button x:Name="Language" DockPanel.Dock="Right" VerticalAlignment="Center" Background="Transparent" Foreground="#A9ADB7" Padding="8,4" FontSize="13"/>
+      <TextBlock Text="Discord RTX VSR" FontSize="24" FontWeight="SemiBold"/>
+    </DockPanel>
+    <TextBlock x:Name="Info" TextWrapping="Wrap" Foreground="#A9ADB7" Margin="0,8,0,20"/>
+    <CheckBox x:Name="Desktop" IsChecked="True" Foreground="#F1F2F4" VerticalContentAlignment="Center" Margin="0,0,0,20"/>
+    <Button x:Name="Install" Background="#76B900" Foreground="#101112" FontWeight="SemiBold" FontSize="15" Padding="14,11" IsDefault="True"/>
+    <Button x:Name="RunOnce" Margin="0,10,0,0" Padding="14,10"/>
+    <TextBlock x:Name="Error" TextWrapping="Wrap" Foreground="#F0696B" Margin="0,12,0,0" Visibility="Collapsed"/>
+  </StackPanel>
+</Window>
