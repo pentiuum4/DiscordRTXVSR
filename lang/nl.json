@@ -35,7 +35,6 @@
   "ModNeedsRestart": "De mod is geïnstalleerd, maar Discord is zonder gestart",
   "ModOffRestart": "De mod staat uit, maar is nog actief",
   "RestartDetail": "Sluit Discord af via het systeemvak en start het opnieuw.",
-  "NoRtx": "Geen NVIDIA RTX-videokaart gevonden",
   "GpuOk": "Ondersteunt RTX Super Resolution.",
   "TwoGpus": "Meerdere videokaarten ({0}). Discord moet NVIDIA gebruiken: Windows-instellingen → Beeldscherm → Grafische weergave.",
   "VsrOn": "Super Resolution staat aan in de NVIDIA App",

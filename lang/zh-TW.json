@@ -35,7 +35,6 @@
   "ModNeedsRestart": "模組已安裝,但 Discord 啟動時未載入它",
   "ModOffRestart": "模組已關閉,但仍在生效",
   "RestartDetail": "請從系統匣結束 Discord,然後重新啟動。",
-  "NoRtx": "找不到 NVIDIA RTX 顯示卡",
   "GpuOk": "支援 RTX Super Resolution。",
   "TwoGpus": "偵測到多張顯示卡({0})。Discord 必須使用 NVIDIA:Windows 設定 → 顯示器 → 圖形。",
   "VsrOn": "NVIDIA App 中已開啟 Super Resolution",

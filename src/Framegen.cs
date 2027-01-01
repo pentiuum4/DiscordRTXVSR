@@ -8,7 +8,7 @@ using System.Web.Script.Serialization;
 
 namespace DiscordRtxVsr
 {
-    /// <summary>The files Discord loads for frame generation, and what they report back.</summary>
+    /// <summary>The files Discord loads for frame generation and upscaling, and what they report back.</summary>
     static class Framegen
     {
         const string Prefix = "framegen/";
@@ -17,9 +17,11 @@ namespace DiscordRtxVsr
         {
             public int pid;
             public string error;
+            public Options options = new Options { framegen = true };
             public List<Stream> streams = new List<Stream>();
         }
-        public class Stream { public int @in; public int @out; public double ms; public bool slow; }
+        public class Options { public bool framegen; public string upscale; }
+        public class Stream { public int @in; public int @out; public int height; public double ms; public bool slow; public string upscale; }
 
         static string Dir(string baseDir) { return Path.Combine(baseDir, "DiscordRTXVSR", "framegen"); }
         public static string MainFile(string baseDir) { return Path.Combine(Dir(baseDir), "main.js"); }
@@ -47,7 +49,7 @@ namespace DiscordRtxVsr
             foreach (var name in Files) File.Delete(Path.Combine(dir, name.Substring(Prefix.Length).Replace('/', '\\')));
             File.Delete(Path.Combine(dir, "status.json"));
             // Only empty folders are removed.
-            foreach (var d in new[] { Path.Combine(dir, "engine"), dir, Path.GetDirectoryName(dir) })
+            foreach (var d in new[] { Path.Combine(dir, "engine"), Path.Combine(dir, "upscale"), dir, Path.GetDirectoryName(dir) })
                 if (Directory.Exists(d) && !Directory.EnumerateFileSystemEntries(d).Any()) Directory.Delete(d);
         }
 

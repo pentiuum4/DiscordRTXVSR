@@ -35,7 +35,6 @@
   "ModNeedsRestart": "Mod yüklü ama Discord onsuz başlatıldı",
   "ModOffRestart": "Mod kapalı ama hâlâ etkin",
   "RestartDetail": "Discord'u tepsiden kapatıp yeniden başlat.",
-  "NoRtx": "NVIDIA RTX ekran kartı bulunamadı",
   "GpuOk": "RTX Super Resolution destekliyor.",
   "TwoGpus": "Birden fazla ekran kartı var ({0}). Discord NVIDIA kullanmalı: Windows Ayarları → Ekran → Grafikler.",
   "VsrOn": "Super Resolution NVIDIA App'te açık",

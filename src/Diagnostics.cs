@@ -22,6 +22,8 @@ namespace DiscordRtxVsr
     {
         public List<DiscordInstall> Installs;
         public Features On;             // what is switched on in every classic client
+        public bool Rtx;
+        public string Method;           // the chosen upscaler: vsr, or the kind of network
         public bool ClassicRunning;
         public bool PhoenixRunning;
         public bool? Active;            // feature is on in the running video process, null if it is not running
@@ -37,12 +39,18 @@ namespace DiscordRtxVsr
             return install.AppDir != null && Processes().Any(p => IsInside(p.Item1, install.AppDir));
         }
 
+        /// <summary>For tests: act as if this card were installed.</summary>
+        public static string FakeGpu;
+
         public static Snapshot Take(string baseDir)
         {
-            var s = new Snapshot { Installs = DiscordInstall.FindAll(baseDir) };
+            var gpus = Gpus();
+            var s = new Snapshot { Installs = DiscordInstall.FindAll(baseDir), Rtx = gpus.Any(IsRtx) };
             var classic = s.Installs.Where(i => i.AppDir != null).ToList();
             var states = classic.Select(i => Patcher.Read(i.AppDir)).ToList();
-            s.On = new Features { Vsr = states.Count > 0 && states.All(f => f.Vsr), Framegen = states.Count > 0 && states.All(f => f.Framegen) };
+            s.On = new Features { Vsr = states.Count > 0 && states.All(f => f.Vsr), Framegen = states.Count > 0 && states.All(f => f.Framegen),
+                Upscale = states.Count > 0 && states.All(f => f.Upscale == states[0].Upscale) ? states[0].Upscale : null };
+            s.Method = s.On.Vsr ? "vsr" : s.On.Upscale ?? SavedMethod(s.Rtx);
             var running = new List<int>();
 
             foreach (var p in Processes())
@@ -58,11 +66,12 @@ namespace DiscordRtxVsr
             }
 
             s.Checks.Add(ClientCheck(s, classic));
-            if (classic.Count > 0) s.Checks.Add(ModCheck(s));
-            var framegen = FramegenCheck(s, Framegen.Read(baseDir, running));
+            var status = Framegen.Read(baseDir, running);
+            if (classic.Count > 0) s.Checks.Add(s.Method == "vsr" ? ModCheck(s) : UpscaleCheck(s, status));
+            var framegen = FramegenCheck(s, status != null && status.options.framegen ? status : null);
             if (framegen != null) s.Checks.Add(framegen);
-            s.Checks.Add(GpuCheck());
-            s.Checks.Add(DriverCheck());
+            s.Checks.Add(GpuCheck(gpus));
+            if (s.Method == "vsr") s.Checks.Add(DriverCheck());
             if (SystemInformation.PowerStatus.PowerLineStatus == PowerLineStatus.Offline)
                 s.Checks.Add(new Check(Level.Error, Text.Battery, Text.BatteryDetail));
             if (HardwareAccelerationOff())
@@ -93,6 +102,24 @@ namespace DiscordRtxVsr
             return new Check(Level.Ok, Text.ModInstalled, Text.ModInstalledDetail);
         }
 
+        static Check UpscaleCheck(Snapshot s, Framegen.Status status)
+        {
+            var running = status == null || string.IsNullOrEmpty(status.options.upscale) ? null : status.options.upscale;
+            var live = running != null && (s.On.Upscale == null || running == s.On.Upscale);
+            if (s.On.Upscale == null)
+                return live ? new Check(Level.Warning, Text.ModOffRestart, Text.RestartDetail) : new Check(Level.Info, Text.ModOff, Text.ModOffDetail);
+            if (!live)
+                return s.ClassicRunning
+                    ? new Check(Level.Warning, Text.ModNeedsRestart, Text.RestartDetail)
+                    : new Check(Level.Ok, Text.UpReady, Text.UpReadyDetail);
+            if (status.error != null) return new Check(Level.Error, Text.UpError, status.error);
+            var stream = status.streams.FirstOrDefault(f => f.upscale != null);
+            if (stream == null) return new Check(Level.Ok, Text.UpReady, Text.UpReadyDetail);
+            return stream.upscale == "none"
+                ? new Check(Level.Warning, Text.UpWeak, Text.UpWeakDetail)
+                : new Check(Level.Ok, string.Format(Text.UpActive, stream.height, stream.height * 2), Text.UpReadyDetail);
+        }
+
         static Check FramegenCheck(Snapshot s, Framegen.Status status)
         {
             if (!s.On.Framegen) return status == null ? null : new Check(Level.Warning, Text.FgRestart, Text.RestartDetail);
@@ -108,17 +135,36 @@ namespace DiscordRtxVsr
                 : new Check(Level.Ok, string.Format(Text.FgActive, stream.@in, stream.@out), Text.FgReadyDetail);
         }
 
-        static Check GpuCheck()
+        /// <summary>The upscaler picked last time, or the best one for this card.</summary>
+        static string SavedMethod(bool rtx)
+        {
+            using (var key = Registry.CurrentUser.OpenSubKey(Text.SettingsKey))
+            {
+                var saved = key == null ? null : key.GetValue("Upscaler") as string;
+                if (saved == "3d" || saved == "rl" || saved == "an" || (saved == "vsr" && rtx)) return saved;
+            }
+            return rtx ? "vsr" : "3d";
+        }
+
+        static bool IsRtx(string name) { return name.Contains("NVIDIA") && name.Contains("RTX"); }
+
+        static List<string> Gpus()
         {
             var names = new List<string>();
+            if (FakeGpu != null) { names.Add(FakeGpu); return names; }
             try
             {
                 using (var q = new ManagementObjectSearcher("SELECT Name FROM Win32_VideoController"))
                     foreach (var o in q.Get()) names.Add(Convert.ToString(o["Name"]));
             }
             catch (ManagementException) { }
-            var rtx = names.FirstOrDefault(n => n.Contains("NVIDIA") && n.Contains("RTX"));
-            if (rtx == null) return new Check(Level.Error, Text.NoRtx, string.Join(", ", names));
+            return names;
+        }
+
+        static Check GpuCheck(List<string> names)
+        {
+            var rtx = names.FirstOrDefault(IsRtx);
+            if (rtx == null) return new Check(Level.Info, string.Join(", ", names), Text.UpGpu);
             return names.Count(n => n.Contains("NVIDIA") || n.Contains("AMD") || n.Contains("Intel")) > 1
                 ? new Check(Level.Info, rtx, string.Format(Text.TwoGpus, string.Join(", ", names)))
                 : new Check(Level.Ok, rtx, Text.GpuOk);

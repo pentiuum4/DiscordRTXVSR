@@ -35,7 +35,6 @@
   "ModNeedsRestart": "모드가 설치되었지만 Discord가 모드 없이 시작되었습니다",
   "ModOffRestart": "모드가 꺼졌지만 아직 작동 중입니다",
   "RestartDetail": "트레이에서 Discord를 종료한 뒤 다시 시작하세요.",
-  "NoRtx": "NVIDIA RTX 그래픽 카드를 찾을 수 없습니다",
   "GpuOk": "RTX Super Resolution을 지원합니다.",
   "TwoGpus": "그래픽 카드가 여러 개입니다({0}). Discord가 NVIDIA를 사용해야 합니다: Windows 설정 → 디스플레이 → 그래픽.",
   "VsrOn": "NVIDIA App에서 Super Resolution이 켜져 있습니다",

@@ -1,18 +1,24 @@
 # DiscordRTXVSR
 
-Enables **NVIDIA RTX Video Super Resolution** for streams in the Discord desktop app, and can double their frame rate.
+Makes other people's streams in the Discord desktop app look better:
+
+- **Upscaling:** NVIDIA RTX Video Super Resolution on RTX cards, or an AI upscaler for any card
+- **Frame generation x2:** a 30 FPS stream plays at 60
 
 [Download](https://github.com/pentiuum4/DiscordRTXVSR/releases/latest)
 
 ![DiscordRTXVSR window](docs/window-en.png)
 
+## Why it is needed
+
 Discord's engine supports RTX VSR, but ships with it turned off (the `NvidiaVpSuperResolution` feature). That is why RTX HDR can work on a stream while Super Resolution stays "Inactive" in the NVIDIA App. This mod turns the feature on when Discord starts. The upscaling itself is done by your NVIDIA driver.
 
 ## Requirements
 
-- Windows 10 or 11 and an NVIDIA RTX graphics card. There is no Linux or macOS version: RTX VSR works through the NVIDIA driver for Windows
+- Windows 10 or 11. There is no Linux or macOS version
+- An NVIDIA RTX graphics card for RTX VSR. AMD, Intel and older NVIDIA cards get an [AI upscaler](#choosing-the-upscaler) instead
 - Hardware acceleration enabled in Discord
-- NVIDIA App → System → Video → RTX Video Enhancement → **Super Resolution: On**
+- NVIDIA App → System → Video → RTX Video Enhancement → **Super Resolution: On** (RTX cards only)
 
 ## Install
 
@@ -21,7 +27,7 @@ Pick **one** way.
 ### Program (plain Discord, Vencord)
 
 1. Download the ZIP from Releases, unpack it, run `DiscordRTXVSR-Setup.exe` and press **Install**.
-2. Turn on the switch. If Discord is running, the program asks you to quit it from the tray and then starts it again.
+2. Turn on what you want. If Discord is running, the program asks you to quit it from the tray and then starts it again.
 
 The program also checks your graphics card, NVIDIA settings and Discord, and tells you what is missing. To remove it, use Windows Settings → Apps. The mod is turned off as well.
 
@@ -34,6 +40,27 @@ The file is not signed, so Windows SmartScreen may warn about an unknown publish
 
 To remove it, disable the plugin and restart Discord.
 
+## Choosing the upscaler
+
+The list under the first switch has up to four upscalers. Changing it needs a restart of Discord.
+
+| Upscaler | Cards | Best for |
+| --- | --- | --- |
+| **RTX VSR** | NVIDIA RTX | Everything, the best picture. Default on RTX cards |
+| **AI: games** | Any with WebGPU | Games and 3D. Default on other cards |
+| **AI: films and live video** | Any with WebGPU | Films, webcams |
+| **AI: anime** | Any with WebGPU | Anime, drawings |
+
+About the AI upscalers, which are **experimental**:
+
+- They double the size of a stream, for example 720p to 1440p, and only work while it is shown larger than it is.
+- In a comparison on compressed video, *AI: games* looked cleaner than FSR 1. RTX VSR still looked better.
+- Each comes in three sizes. The program measures the card and takes the best one it has time for, or none.
+- **They have not been tested on a real AMD or Intel card yet.** Reports are very welcome: press **Copy report** in the program and open an issue.
+- Measured on an RTX 5070 with a 720p stream at 30 FPS: about 14% GPU load, or about 24% together with frame generation.
+
+They come from [WebSR](https://github.com/sb2702/websr) by Sam Bhattacharyya (MIT) and [Anime4K](https://github.com/bloc97/Anime4K) by bloc97 (MIT).
+
 ## Frame generation (experimental)
 
 The second switch doubles the frame rate of streams of up to 30 FPS, so 30 FPS becomes 60 and 20 becomes 40. A small neural network draws one new frame between every two real ones, on your graphics card.
@@ -45,7 +72,7 @@ The second switch doubles the frame rate of streams of up to 30 FPS, so 30 FPS b
 - Measured on an RTX 5070 with a 720p stream: about 11% GPU load, 15 W, 0.6 GB of video memory and 0.8 GB of RAM, only while such a stream is open. If you play a heavy game at the same time, turn it off.
 - Only the program has it, the BetterDiscord plugin does not.
 
-It uses [FlyHigh Engine](https://github.com/getflyhigh/flyhigh-engine) by getflyhigh, unmodified: code under Apache 2.0, the FlyHighFG2 network under **CC BY-NC 4.0**. Because of the network, this program may not be sold or used commercially. The licenses are in `framegen/engine`.
+It is made for any card with WebGPU, but has only been tested on an RTX card. It uses [FlyHigh Engine](https://github.com/getflyhigh/flyhigh-engine) by getflyhigh, unmodified: code under Apache 2.0, the FlyHighFG2 network under **CC BY-NC 4.0**. Because of the network, this program may not be sold or used commercially. The licenses are in `framegen/engine`.
 
 ## Languages
 
@@ -55,7 +82,7 @@ The translations were not checked by native speakers, corrections are welcome. E
 
 ## Check that it works
 
-Turn on the status indicator in the NVIDIA App's Super Resolution settings and open a stream **full screen**. An `RTX VSR` badge appears in the corner. VSR only works when the picture is shown larger than the stream itself, for example 720p on a 1440p monitor. A 1440p stream on a 1440p monitor is not upscaled.
+The list of checks in the program says what is running. For RTX VSR you can also turn on the status indicator in the NVIDIA App's Super Resolution settings and open a stream **full screen**: an `RTX VSR` badge appears in the corner. Upscaling only works when the picture is shown larger than the stream itself, for example 720p on a 1440p monitor. A 1440p stream on a 1440p monitor is not upscaled.
 
 ## Good to know
 

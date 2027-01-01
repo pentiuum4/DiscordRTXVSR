@@ -35,7 +35,6 @@
   "ModNeedsRestart": "El mod está instalado, pero Discord se abrió sin él",
   "ModOffRestart": "El mod está desactivado, pero sigue activo",
   "RestartDetail": "Cierra Discord desde la bandeja y vuelve a abrirlo.",
-  "NoRtx": "No se ha encontrado una tarjeta NVIDIA RTX",
   "GpuOk": "Compatible con RTX Super Resolution.",
   "TwoGpus": "Hay varias tarjetas gráficas ({0}). Discord debe usar NVIDIA: Configuración de Windows → Pantalla → Gráficos.",
   "VsrOn": "Super Resolution está activado en NVIDIA App",
@@ -57,5 +56,16 @@
   "FgSlow": "La tarjeta gráfica no da abasto, generación en pausa",
   "FgSlowDetail": "El stream sigue como siempre. Pronto se volverá a intentar.",
   "FgError": "La generación de fotogramas se detuvo",
-  "FgRestart": "La generación de fotogramas cambiará al reiniciar Discord"
+  "FgRestart": "La generación de fotogramas cambiará al reiniciar Discord",
+  "UpToggle": "Escalado con IA en Discord",
+  "UpGpu": "Esta tarjeta no tiene RTX VSR, así que una red neuronal mejora los streams.",
+  "UpReady": "El escalado está listo",
+  "UpReadyDetail": "Se activa solo cuando un stream se muestra más grande de lo que es.",
+  "UpActive": "Escalado activo: {0}p → {1}p",
+  "UpWeak": "La tarjeta gráfica no tiene tiempo para el escalado",
+  "UpWeakDetail": "El stream sigue como siempre. Desactivar la generación de fotogramas puede ayudar.",
+  "UpError": "El escalado se detuvo",
+  "UpGames": "IA: juegos",
+  "UpMovies": "IA: películas y vídeo real",
+  "UpAnime": "IA: anime"
 }

@@ -1,0 +1,3 @@
+WebSR by Sam Bhattacharyya, https://github.com/sb2702/websr, commit 8137bb6, MIT (see LICENSE).
+The networks use the architecture of Anime4K by bloc97 (https://github.com/bloc97/Anime4K, MIT).
+*-an: the original Anime4K weights. *-3d and *-rl: trained by WebSR on 3D and live action content.

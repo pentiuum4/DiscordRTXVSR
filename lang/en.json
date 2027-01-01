@@ -35,7 +35,6 @@
   "ModNeedsRestart": "The mod is installed, but Discord started without it",
   "ModOffRestart": "The mod is off, but still active",
   "RestartDetail": "Quit Discord from the tray and start it again.",
-  "NoRtx": "No NVIDIA RTX graphics card found",
   "GpuOk": "Supports RTX Super Resolution.",
   "TwoGpus": "Several graphics cards ({0}). Discord has to use NVIDIA: Windows Settings → Display → Graphics.",
   "VsrOn": "Super Resolution is on in the NVIDIA App",
@@ -57,5 +56,16 @@
   "FgSlow": "The graphics card cannot keep up, frame generation is paused",
   "FgSlowDetail": "The stream plays as usual. Frame generation will try again soon.",
   "FgError": "Frame generation stopped",
-  "FgRestart": "Frame generation changes after Discord restarts"
+  "FgRestart": "Frame generation changes after Discord restarts",
+  "UpToggle": "AI upscaling in Discord",
+  "UpGpu": "No RTX VSR on this card, the AI upscaler is used instead.",
+  "UpReady": "Upscaling is ready",
+  "UpReadyDetail": "Starts by itself when a stream is shown larger than it is.",
+  "UpActive": "Upscaling is running: {0}p → {1}p",
+  "UpWeak": "The graphics card has no time for upscaling",
+  "UpWeakDetail": "The stream plays as usual. Turning off frame generation leaves more time.",
+  "UpError": "Upscaling stopped",
+  "UpGames": "AI: games",
+  "UpMovies": "AI: films and live video",
+  "UpAnime": "AI: anime"
 }

@@ -20,9 +20,10 @@ namespace DiscordRtxVsr
             SetupInfo, Install, RunOnce, DesktopIcon, RemoveAsk, RemoveClose, Removed, NoDiscord,
             NoDiscordDetail, Phoenix, OnlyPhoenix, PhoenixDetail, ClassicRunning, NotRunning, ModOff,
             ModOffDetail, ModActive, ModActiveDetail, ModInstalled, ModInstalledDetail, ModNeedsRestart,
-            ModOffRestart, RestartDetail, NoRtx, GpuOk, TwoGpus, VsrOn, VsrOnDetail, VsrOff, VsrUnknown,
+            ModOffRestart, RestartDetail, GpuOk, TwoGpus, VsrOn, VsrOnDetail, VsrOff, VsrUnknown,
             VsrOffDetail, Battery, BatteryDetail, NoAcceleration, NoAccelerationDetail, Screen, ScreenDetail,
-            FgToggle, FgHint, FgActive, FgReady, FgReadyDetail, FgSlow, FgSlowDetail, FgError, FgRestart;
+            FgToggle, FgHint, FgActive, FgReady, FgReadyDetail, FgSlow, FgSlowDetail, FgError, FgRestart,
+            UpToggle, UpGpu, UpReady, UpReadyDetail, UpActive, UpWeak, UpWeakDetail, UpError, UpGames, UpMovies, UpAnime;
 
         /// <summary>Language code and its own name, for example "de" and "Deutsch".</summary>
         public static readonly List<KeyValuePair<string, string>> Languages = Assembly.GetExecutingAssembly()

@@ -11,6 +11,7 @@
           <StackPanel>
             <TextBlock x:Name="ToggleTitle" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
             <TextBlock x:Name="State" Foreground="#A9ADB7" Margin="0,3,12,0" TextWrapping="Wrap"/>
+            <Button x:Name="Method" HorizontalAlignment="Left" Margin="0,10,0,0" Padding="12,6" FontSize="13"/>
           </StackPanel>
         </DockPanel>
       </StackPanel>

@@ -35,7 +35,6 @@
   "ModNeedsRestart": "Mod terpasang, tetapi Discord dibuka tanpanya",
   "ModOffRestart": "Mod dinonaktifkan, tetapi masih berjalan",
   "RestartDetail": "Tutup Discord dari baki sistem, lalu buka lagi.",
-  "NoRtx": "Kartu grafis NVIDIA RTX tidak ditemukan",
   "GpuOk": "Mendukung RTX Super Resolution.",
   "TwoGpus": "Ada beberapa kartu grafis ({0}). Discord harus memakai NVIDIA: Pengaturan Windows → Tampilan → Grafis.",
   "VsrOn": "Super Resolution aktif di NVIDIA App",

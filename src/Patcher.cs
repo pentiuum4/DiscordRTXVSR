@@ -43,7 +43,9 @@ namespace DiscordRtxVsr
     struct Features
     {
         public bool Vsr, Framegen;
-        public bool Any { get { return Vsr || Framegen; } }
+        public string Upscale;          // the kind of network: 3d, rl or an. Null is off
+        public bool Module { get { return Framegen || Upscale != null; } }
+        public bool Any { get { return Vsr || Module; } }
     }
 
     /// <summary>
@@ -66,15 +68,17 @@ namespace DiscordRtxVsr
             var res = Path.Combine(appDir, "resources");
             var file = FindLoader(res) ?? BetterDiscordIndex(res) ?? Path.Combine(res, "app.asar");
             var code = IsSmall(file) ? ReadShared(file) : "";
-            return new Features { Vsr = code.Contains("NvidiaVpSuperResolution"), Framegen = code.Contains(FramegenMark) };
+            var upscale = Regex.Match(code, "\"upscale\":\"(\\w+)\"");
+            return new Features { Vsr = code.Contains("NvidiaVpSuperResolution"), Framegen = code.Contains(FramegenMark), Upscale = upscale.Success ? upscale.Groups[1].Value : null };
         }
 
         static string Patch(Features on, string framegenFile)
         {
             var vsr = Resource("patch.js").Replace(Mark, "").Trim();
-            var framegen = FramegenMark + "try{require(" + new JavaScriptSerializer().Serialize(framegenFile) +
-                ")}catch(e){console.error(\"[RTX FG]\",e)}";
-            return Mark + (on.Vsr ? vsr : "") + (on.Vsr && on.Framegen ? ";" : "") + (on.Framegen ? framegen : "") + Mark + "\n";
+            var module = (on.Framegen ? FramegenMark : "") +
+                "try{require(" + new JavaScriptSerializer().Serialize(framegenFile) + ")(" +
+                new JavaScriptSerializer().Serialize(new { framegen = on.Framegen, upscale = on.Upscale ?? "" }) + ")}catch(e){console.error(\"[RTX FG]\",e)}";
+            return Mark + (on.Vsr ? vsr : "") + (on.Vsr && on.Module ? ";" : "") + (on.Module ? module : "") + Mark + "\n";
         }
 
         /// <summary>BetterDiscord starts from a plain file, everything else is locked while Discord runs.</summary>

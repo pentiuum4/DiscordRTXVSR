@@ -35,7 +35,6 @@
   "ModNeedsRestart": "Đã cài bản mod, nhưng Discord khởi động mà không có nó",
   "ModOffRestart": "Bản mod đã tắt nhưng vẫn còn hoạt động",
   "RestartDetail": "Thoát Discord từ khay hệ thống rồi mở lại.",
-  "NoRtx": "Không tìm thấy card đồ họa NVIDIA RTX",
   "GpuOk": "Hỗ trợ RTX Super Resolution.",
   "TwoGpus": "Có nhiều card đồ họa ({0}). Discord phải dùng NVIDIA: Cài đặt Windows → Màn hình → Đồ họa.",
   "VsrOn": "Super Resolution đang bật trong NVIDIA App",

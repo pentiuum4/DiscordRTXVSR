@@ -12,7 +12,7 @@ using System.Windows.Media;
 
 [assembly: AssemblyTitle("Discord RTX VSR")]
 [assembly: AssemblyProduct("Discord RTX VSR")]
-[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
 
 namespace DiscordRtxVsr
 {
@@ -27,22 +27,26 @@ namespace DiscordRtxVsr
         Snapshot snapshot;
         CancellationTokenSource waiting;
         bool busy, updating;
+        string picked;
         int changes;
+        readonly Action localize;
 
         [STAThread]
         static int Main(string[] args)
         {
             // Hidden options for tests: --root <folder with Discord folders> --lang <code>
-            //                           --install [--framegen] | --framegen | --uninstall | --report <file> | --window setup|main
+            //                           --install, --upscale <3d|rl|an>, --framegen (any of them) | --uninstall | --gpu <name> | --report <file> | --window setup|main
             var lang = Array.IndexOf(args, "--lang");
             if (lang >= 0) Text.Load(args[lang + 1]);
             var root = Array.IndexOf(args, "--root");
             var baseDir = root >= 0 ? args[root + 1] : Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            var gpu = Array.IndexOf(args, "--gpu");
+            if (gpu >= 0) Diagnostics.FakeGpu = args[gpu + 1];
             var report = Array.IndexOf(args, "--report");
             if (report >= 0) { File.WriteAllText(args[report + 1], Report(Diagnostics.Take(baseDir))); return 0; }
-            if (args.Contains("--install") || args.Contains("--uninstall") || args.Contains("--framegen"))
+            if (args.Contains("--install") || args.Contains("--uninstall") || args.Contains("--framegen") || args.Contains("--upscale"))
             {
-                try { Apply(baseDir, new Features { Vsr = args.Contains("--install"), Framegen = args.Contains("--framegen") }); return 0; }
+                try { Apply(baseDir, new Features { Vsr = args.Contains("--install"), Framegen = args.Contains("--framegen"), Upscale = args.Contains("--upscale") ? args[Array.IndexOf(args, "--upscale") + 1] : null }); return 0; }
                 catch (Exception e) { Trace.WriteLine(e); return 1; }
             }
             var app = new Application();
@@ -71,17 +75,20 @@ namespace DiscordRtxVsr
 
             Action localize = () =>
             {
-                Find<TextBlock>("ToggleTitle").Text = Text.Toggle;
+                var title = snapshot == null || snapshot.Method == "vsr" ? Text.Toggle : Text.UpToggle;
+                Find<TextBlock>("ToggleTitle").Text = title;
                 Find<TextBlock>("ChecksTitle").Text = Text.Checks;
-                System.Windows.Automation.AutomationProperties.SetName(toggle, Text.Toggle);
+                System.Windows.Automation.AutomationProperties.SetName(toggle, title);
                 Find<TextBlock>("FramegenTitle").Text = Text.FgToggle;
                 System.Windows.Automation.AutomationProperties.SetName(framegen, Text.FgToggle);
+                if (snapshot != null) ShowMethods();
                 cancel.Content = Text.Cancel;
                 start.Content = Text.StartDiscord;
                 copy.Content = Text.Copy;
                 refresh.Content = Text.Refresh;
             };
             localize();
+            this.localize = localize;
             AddLanguageMenu(Find<Button>("Language"), async () => { localize(); await Update(); });
 
             // Not Click: screen readers flip the switch without raising it.
@@ -90,6 +97,7 @@ namespace DiscordRtxVsr
                 box.Checked += async (s, e) => { if (!updating) await Switch(); };
                 box.Unchecked += async (s, e) => { if (!updating) await Switch(); };
             }
+            Find<Button>("Method").Click += (s, e) => { var menu = ((Button)s).ContextMenu; if (menu != null && !busy) menu.IsOpen = true; };
             cancel.Click += (s, e) => { if (waiting != null) waiting.Cancel(); };
             refresh.Click += async (s, e) => await Update();
             start.Click += (s, e) => StartDiscord();
@@ -105,7 +113,7 @@ namespace DiscordRtxVsr
             {
                 await Update();
                 // Bring the files of an older version up to date.
-                if (snapshot != null && snapshot.On.Framegen)
+                if (snapshot != null && snapshot.On.Module)
                     try { await Task.Run(() => Framegen.Write(baseDir)); } catch (IOException x) { Trace.WriteLine(x); }
                 // Discord may be started or closed while the window is open.
                 while (true) { await Task.Delay(4000); if (!busy) await Update(); }
@@ -156,18 +164,46 @@ namespace DiscordRtxVsr
             catch (Exception e) { state.Text = Text.Failed + e.Message; return; }
             // A switch was flipped while this was being collected, so it is out of date.
             if (before != changes) return;
+            var newCard = snapshot == null || snapshot.Rtx != s.Rtx || snapshot.Method != s.Method;
             snapshot = s;
+            if (newCard) localize();
             checks.Children.Clear();
             foreach (var c in s.Checks) checks.Children.Add(Row(c));
             start.Visibility = s.Installs.Count > 0 && !s.ClassicRunning && !s.PhoenixRunning ? Visibility.Visible : Visibility.Collapsed;
             if (busy) return;
             toggle.IsEnabled = framegen.IsEnabled = s.Installs.Any(i => i.AppDir != null);
             updating = true;
-            toggle.IsChecked = s.On.Vsr;
+            var first = s.On.Vsr || s.On.Upscale != null;
+            toggle.IsChecked = first;
             framegen.IsChecked = s.On.Framegen;
             updating = false;
-            state.Text = s.On.Vsr ? Text.On : Text.Off;
+            state.Text = first ? Text.On : Text.Off;
             framegenState.Text = Text.FgHint;
+        }
+
+        /// <summary>Fills the list of upscalers. RTX VSR is only offered on a card that has it.</summary>
+        void ShowMethods()
+        {
+            var names = new System.Collections.Generic.Dictionary<string, string>
+                { { "vsr", "RTX VSR" }, { "3d", Text.UpGames }, { "rl", Text.UpMovies }, { "an", Text.UpAnime } };
+            if (!snapshot.Rtx) names.Remove("vsr");
+            var button = Find<Button>("Method");
+            button.Content = names[snapshot.Method] + "  ▾";
+            var menu = new ContextMenu { PlacementTarget = button, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+            foreach (var name in names)
+            {
+                var method = name.Key;
+                var item = new MenuItem { Header = name.Value };
+                item.Click += async (s, e) =>
+                {
+                    if (busy || method == snapshot.Method) return;
+                    using (var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(Text.SettingsKey)) key.SetValue("Upscaler", method);
+                    picked = method;
+                    if (toggle.IsChecked == true) await Switch(); else { picked = null; await Update(); }
+                };
+                menu.Items.Add(item);
+            }
+            button.ContextMenu = menu;
         }
 
         async Task Switch()
@@ -175,7 +211,10 @@ namespace DiscordRtxVsr
             if (busy) return;
             busy = true;
             changes++;
-            var on = new Features { Vsr = toggle.IsChecked == true, Framegen = framegen.IsChecked == true };
+            var first = toggle.IsChecked == true;
+            var method = picked ?? snapshot.Method;
+            picked = null;
+            var on = new Features { Vsr = first && method == "vsr", Upscale = first && method != "vsr" ? method : null, Framegen = framegen.IsChecked == true };
             var state = on.Framegen != snapshot.On.Framegen ? framegenState : this.state;
             toggle.IsEnabled = framegen.IsEnabled = false;
             string error = null;
@@ -208,7 +247,7 @@ namespace DiscordRtxVsr
 
         public static void Apply(string baseDir, Features on)
         {
-            if (on.Framegen) Framegen.Write(baseDir);
+            if (on.Module) Framegen.Write(baseDir);
             foreach (var install in DiscordInstall.FindAll(baseDir).Where(i => i.AppDir != null))
                 Patcher.Apply(install.AppDir, on, Framegen.MainFile(baseDir));
         }

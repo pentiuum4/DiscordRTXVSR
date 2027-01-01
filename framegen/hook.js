@@ -1,10 +1,10 @@
 function (payload) {
     "use strict";
     // Runs in Discord's page. Watches the videos and sends the slow ones through the worker.
-    // A video above SLOW fps keeps Discord's own stream and is never touched.
+    // A video that needs neither new frames nor upscaling keeps Discord's own stream and is never touched.
     if (window.__rtxFramegen) return;
     window.__rtxFramegen = true;
-    const SLOW = 45, FAST = 50, MIN_HEIGHT = 360, MAX_ACTIVE = 2;
+    const SLOW = 45, FAST = 50, MIN_HEIGHT = 360, MAX_ACTIVE = 2, { options } = payload;
     const realms = new WeakSet(), shown = new WeakMap(), sources = new WeakMap(), live = new Set();
     let worker = null, broken = false, nextId = 1;
     const bytes = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
@@ -23,12 +23,14 @@ function (payload) {
             // The plain stream stays on screen until the first new frame is ready.
             if (data.first) { source.visible = true; return source.show(source.output); }
             source.stats = data.stats;
-            if (data.stats.fast) source.leave();
+            source.updateUpscale();
+            if (data.stats.fast && !source.upscale) source.leave();
             report();
         };
         worker.onerror = e => fail(e.message);
-        const wasm = bytes(payload.wasm), weights = bytes(payload.weights);
-        worker.postMessage({ type: "init", wasm, weights, manifest: payload.manifest, graph: payload.graph }, [wasm.buffer, weights.buffer]);
+        const { worker: _, ...init } = payload;
+        if (options.framegen) Object.assign(init, { wasm: bytes(init.wasm), weights: bytes(init.weights) });
+        worker.postMessage({ type: "init", ...init }, options.framegen ? [init.wasm.buffer, init.weights.buffer] : []);
         payload = null;
         return worker;
     }
@@ -64,6 +66,17 @@ function (payload) {
                 live.delete(this);
             }, 500);
         }
+        // Upscaling only makes sense where the video is shown clearly larger than it is.
+        wantsUpscale(width) {
+            if (!options.upscale || width > 1920) return false;
+            return [...this.elements].some(e => e.isConnected && e.clientWidth * (e.ownerDocument.defaultView?.devicePixelRatio ?? 1) > width * 1.15);
+        }
+        updateUpscale() {
+            const wanted = this.wantsUpscale(this.stats.width || this.width);
+            if (wanted === this.upscale) return;
+            this.upscale = wanted;
+            worker?.postMessage({ type: "upscale", id: this.id, on: wanted });
+        }
         // Measures the frame rate without touching the picture.
         async watch() {
             const track = this.stream.getVideoTracks()[0]?.clone();
@@ -75,6 +88,7 @@ function (payload) {
                 const { value: frame, done } = await reader.read();
                 if (done) break;
                 const time = frame.timestamp, height = frame.displayHeight;
+                this.width = frame.displayWidth;
                 frame.close();
                 const now = performance.now();
                 if (last !== null && time > last) { gaps.push((time - last) / 1000); arrivals.push(now - lastArrival); }
@@ -86,7 +100,9 @@ function (payload) {
                 this.unit = ratio > 5 ? 1000 / 90 : 1;
                 const fps = 1000 / (gaps.sort((a, b) => a - b)[20] * this.unit);
                 gaps.length = arrivals.length = 0;
-                if (fps > 14 && fps < SLOW && height >= MIN_HEIGHT && [...live].filter(s => s.active).length < MAX_ACTIVE) this.enter();
+                this.upscale = this.wantsUpscale(this.width);
+                const slow = options.framegen && fps > 14 && fps < SLOW;
+                if ((slow || this.upscale) && height >= MIN_HEIGHT && [...live].filter(s => s.active).length < MAX_ACTIVE) this.enter();
             }
             reader.cancel().catch(() => {});
             track.stop();
@@ -97,7 +113,7 @@ function (payload) {
             this.track = this.stream.getVideoTracks()[0].clone();
             const generator = this.generator = new MediaStreamTrackGenerator({ kind: "video" });
             const readable = new MediaStreamTrackProcessor({ track: this.track }).readable, writable = generator.writable;
-            target.postMessage({ type: "start", id: this.id, readable, writable, fast: FAST, unit: this.unit }, [readable, writable]);
+            target.postMessage({ type: "start", id: this.id, readable, writable, fast: FAST, unit: this.unit, upscale: this.upscale }, [readable, writable]);
             this.output = new MediaStream([generator]);
             this.active = true;
         }

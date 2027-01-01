@@ -35,7 +35,6 @@
   "ModNeedsRestart": "O mod está instalado, mas o Discord abriu sem ele",
   "ModOffRestart": "O mod está desativado, mas ainda ativo",
   "RestartDetail": "Feche o Discord pela bandeja e abra de novo.",
-  "NoRtx": "Nenhuma placa NVIDIA RTX encontrada",
   "GpuOk": "Compatível com RTX Super Resolution.",
   "TwoGpus": "Há várias placas de vídeo ({0}). O Discord precisa usar a NVIDIA: Configurações do Windows → Tela → Elementos gráficos.",
   "VsrOn": "Super Resolution está ativado no NVIDIA App",

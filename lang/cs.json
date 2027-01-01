@@ -35,7 +35,6 @@
   "ModNeedsRestart": "Mod je nainstalovaný, ale Discord se spustil bez něj",
   "ModOffRestart": "Mod je vypnutý, ale stále aktivní",
   "RestartDetail": "Ukonči Discord z oznamovací oblasti a spusť ho znovu.",
-  "NoRtx": "Grafická karta NVIDIA RTX nebyla nalezena",
   "GpuOk": "Podporuje RTX Super Resolution.",
   "TwoGpus": "Více grafických karet ({0}). Discord musí používat NVIDIA: Nastavení Windows → Obrazovka → Grafika.",
   "VsrOn": "Super Resolution je v NVIDIA App zapnuté",
