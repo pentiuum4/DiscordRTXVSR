@@ -3,8 +3,9 @@ function (payload) {
     // Runs in Discord's page. Watches the videos and sends the slow ones through the worker.
     // A video that needs neither new frames nor upscaling keeps Discord's own stream and is never touched.
     if (window.__rtxFramegen) return;
-    window.__rtxFramegen = true;
-    const SLOW = 45, FAST = 50, MIN_HEIGHT = 360, MAX_ACTIVE = 2, { options } = payload;
+    window.__rtxFramegen = { set };
+    const SLOW = 45, FAST = 50, MIN_HEIGHT = 360, MAX_ACTIVE = 2;
+    let { options } = payload, epoch = 0;
     const realms = new WeakSet(), shown = new WeakMap(), sources = new WeakMap(), live = new Set();
     let worker = null, broken = false, nextId = 1;
     const bytes = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
@@ -44,6 +45,19 @@ function (payload) {
         report({ error: String(error) });
     }
 
+    // New settings from the program. Everything stops and starts again with them.
+    function set(next) {
+        epoch++;
+        for (const source of live) source.leave(false);
+        worker?.terminate();
+        worker = null;
+        broken = false;
+        payload = next;
+        options = next.options;
+        report();
+        for (const source of live) source.watch().catch(() => {});
+    }
+
     class Source {
         constructor(stream) {
             this.stream = stream;
@@ -53,7 +67,7 @@ function (payload) {
         }
         attach(element) {
             this.elements.add(element);
-            if (!live.has(this)) { live.add(this); this.watch(); }
+            if (!live.has(this)) { live.add(this); this.watch().catch(() => {}); }
             return this.visible ? this.output : this.stream;
         }
         detach(element) {
@@ -79,12 +93,15 @@ function (payload) {
         }
         // Measures the frame rate without touching the picture.
         async watch() {
+            if (!options.framegen && !options.upscale) return;
+            const mine = epoch;
             const track = this.stream.getVideoTracks()[0]?.clone();
             if (!track) return;
+            this.reader?.cancel().catch(() => {});
             const reader = this.reader = new MediaStreamTrackProcessor({ track }).readable.getReader();
             const gaps = [], arrivals = [];
             let last = null, lastArrival = 0;
-            while (live.has(this) && !this.active && !broken) {
+            while (live.has(this) && !this.active && !broken && mine === epoch) {
                 const { value: frame, done } = await reader.read();
                 if (done) break;
                 const time = frame.timestamp, height = frame.displayHeight;

@@ -17,6 +17,7 @@ namespace DiscordRtxVsr
         {
             public int pid;
             public string error;
+            public bool live;           // takes new settings without a restart
             public Options options = new Options { framegen = true };
             public List<Stream> streams = new List<Stream>();
         }
@@ -25,6 +26,24 @@ namespace DiscordRtxVsr
 
         static string Dir(string baseDir) { return Path.Combine(baseDir, "DiscordRTXVSR", "framegen"); }
         public static string MainFile(string baseDir) { return Path.Combine(Dir(baseDir), "main.js"); }
+
+        public static Options ReadConfig(string moduleFile)
+        {
+            try
+            {
+                var file = Path.Combine(Path.GetDirectoryName(moduleFile), "config.json");
+                return File.Exists(file) ? new JavaScriptSerializer().Deserialize<Options>(File.ReadAllText(file)) : null;
+            }
+            catch (Exception e) { Trace.WriteLine(e); return null; }
+        }
+
+        /// <summary>A running Discord notices this within a second.</summary>
+        public static void WriteConfig(string baseDir, Features on)
+        {
+            Directory.CreateDirectory(Dir(baseDir));
+            File.WriteAllText(Path.Combine(Dir(baseDir), "config.json"),
+                new JavaScriptSerializer().Serialize(new Options { framegen = on.Framegen, upscale = on.Upscale ?? "" }));
+        }
 
         static IEnumerable<string> Files
         {
@@ -48,6 +67,7 @@ namespace DiscordRtxVsr
             if (!Directory.Exists(dir)) return;
             foreach (var name in Files) File.Delete(Path.Combine(dir, name.Substring(Prefix.Length).Replace('/', '\\')));
             File.Delete(Path.Combine(dir, "status.json"));
+            File.Delete(Path.Combine(dir, "config.json"));
             // Only empty folders are removed.
             foreach (var d in new[] { Path.Combine(dir, "engine"), Path.Combine(dir, "upscale"), dir, Path.GetDirectoryName(dir) })
                 if (Directory.Exists(d) && !Directory.EnumerateFileSystemEntries(d).Any()) Directory.Delete(d);

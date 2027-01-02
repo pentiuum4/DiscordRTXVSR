@@ -27,7 +27,7 @@ const WORK = [6, 16];
 // Keeps a game's interface in place. While the camera moves, a pixel that stayed the same for NEED frames in a
 // row belongs to the interface and is copied from the real frames instead of the generated one.
 const HUD_SHADER = `
-const LIMIT = 24. / 255.; const SURE = 16. / 255.; const NEED = 4. / 255.;
+const LIMIT = 20. / 255.; const SURE = 13. / 255.; const NEED = 12. / 255.;
 @group(0) @binding(0) var before: texture_2d<f32>;
 @group(0) @binding(1) var after: texture_2d<f32>;
 @group(0) @binding(2) var ages: texture_2d<f32>;
@@ -42,7 +42,11 @@ fn change(p: vec2i) -> f32 {
 }
 @fragment fn count(@builtin(position) at: vec4f) -> @location(0) vec4f {
     let p = vec2i(at.xy);
-    return vec4f(select(0., textureLoad(ages, p, 0).r + 1. / 255., change(p) <= LIMIT));
+    let age = textureLoad(ages, p, 0).r;
+    let d = change(p);
+    // A little noise from the stream's compression only costs a part of the age.
+    if (d <= LIMIT) { return vec4f(min(age + 1. / 255., 40. / 255.)); }
+    return vec4f(select(0., age - 8. / 255., d <= LIMIT * 2.));
 }
 @fragment fn mixed(@builtin(position) at: vec4f) -> @location(0) vec4f {
     let p = vec2i(at.xy);
@@ -53,7 +57,7 @@ fn change(p: vec2i) -> f32 {
         for (var y = -1; y < 2; y++) { for (var x = -1; x < 2; x++) {
             still += select(0, 1, textureLoad(ages, clamp(p + vec2i(x, y), vec2i(0), last), 0).r >= NEED - .001);
         } }
-        if (still >= 3) {
+        if (still >= 4) {
             let real = (textureLoad(before, p, 0).rgb + textureLoad(after, p, 0).rgb) * .5;
             color = mix(color, real, clamp((LIMIT - change(p)) / (LIMIT - SURE), 0., 1.) * moving.x);
         }
@@ -232,11 +236,15 @@ async function run({ id, readable, writable, fast, unit }, state) {
             stats.ms = Math.round(costs.sort((a, b) => a - b)[2] * 10) / 10;
             costs = [];
             const late = stats.ms > limit;
-            stats.slow = late && !upscaler;
-            if (stats.slow) pausedUntil = performance.now() + 15000;
-            else if (!late) strikes = 0;
+            stats.slow = false;
+            if (!late) strikes = 0;
             else if (++strikes > 1) {
                 strikes = 0;
+                if (!upscaler) {
+                    stats.slow = true;
+                    pausedUntil = performance.now() + 15000;
+                    return;
+                }
                 sizes = sizes.slice(sizes.findIndex(([size]) => size === upscaler.size) + 1);
                 rebuild = true;
             }

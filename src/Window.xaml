@@ -4,6 +4,13 @@
         WindowStartupLocation="CenterScreen" Background="#1B1C1F" Foreground="#F1F2F4"
         FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
   <StackPanel Margin="20">
+    <DockPanel Margin="2,0,0,16">
+      <Ellipse x:Name="Dot" Width="14" Height="14" Fill="#9A9EA8" VerticalAlignment="Top" Margin="0,7,12,0"/>
+      <StackPanel>
+        <TextBlock x:Name="Headline" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"/>
+        <TextBlock x:Name="HeadlineDetail" Foreground="#A9ADB7" Margin="0,3,0,0" TextWrapping="Wrap"/>
+      </StackPanel>
+    </DockPanel>
     <Border Background="#26282C" CornerRadius="10" Padding="18,16">
       <StackPanel>
         <DockPanel>

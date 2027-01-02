@@ -12,7 +12,7 @@ using System.Windows.Media;
 
 [assembly: AssemblyTitle("Discord RTX VSR")]
 [assembly: AssemblyProduct("Discord RTX VSR")]
-[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyVersion("0.1.6.0")]
 
 namespace DiscordRtxVsr
 {
@@ -55,8 +55,79 @@ namespace DiscordRtxVsr
             if (args.Contains("--setup")) { Setup.Install(false); return 0; }
             // The downloaded file is the installer, the installed copy is the program itself.
             var view = Array.IndexOf(args, "--window");
-            app.Run((view >= 0 ? args[view + 1] == "main" : Setup.IsInstalledCopy) ? new App(baseDir).window : Setup.CreateWindow(() => new App(baseDir).window));
+            if (view >= 0 ? args[view + 1] != "main" : !Setup.IsInstalledCopy) { app.Run(Setup.CreateWindow(() => Open(baseDir))); return 0; }
+            var main = Open(baseDir);
+            if (main == null) return 0;
+            // With Windows only the tray icon appears.
+            if (args.Contains("--tray")) app.Run(); else app.Run(main);
             return 0;
+        }
+
+        public static readonly string InstanceName = "DiscordRTXVSR" + (Text.SettingsKey.EndsWith("-Test") ? "-Test" : "");
+
+        /// <summary>The main window, or null if the program is already running. Then its window comes up instead.</summary>
+        static Window Open(string baseDir)
+        {
+            App main = null;
+            Action<Action> later = action => Application.Current.Dispatcher.BeginInvoke(action);
+            if (!Instance.IsFirst(InstanceName, () => later(() => main.Show(true)), () => later(() => main.Exit()))) return null;
+            main = new App(baseDir);
+            return main.window;
+        }
+
+        Tray tray;
+        bool exiting;
+
+        void Show(bool visible)
+        {
+            if (!visible) { window.Hide(); return; }
+            window.Show();
+            if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
+            window.Activate();
+        }
+
+        void Exit()
+        {
+            exiting = true;
+            tray.Dispose();
+            Application.Current.Shutdown();
+        }
+
+        void CreateTray()
+        {
+            tray = new Tray(System.Drawing.Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location), () => Show(!window.IsVisible), menu =>
+            {
+                var ready = snapshot != null && !busy && toggle.IsEnabled;
+                menu.Items.Add(Tray.Item(snapshot == null || snapshot.Method == "vsr" ? "RTX VSR" : Text.UpToggle, toggle.IsChecked == true, ready, () => toggle.IsChecked = toggle.IsChecked != true));
+                menu.Items.Add(Tray.Item(Text.FgToggle, framegen.IsChecked == true, ready, () => framegen.IsChecked = framegen.IsChecked != true));
+                menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
+                menu.Items.Add(Tray.Item(window.IsVisible ? Text.TrayHide : Text.TrayOpen, false, true, () => Show(!window.IsVisible)));
+                if (Setup.IsInstalledCopy) menu.Items.Add(Tray.Item(Text.Autostart, Setup.Autostart, true, () => Setup.Autostart = !Setup.Autostart));
+                menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
+                menu.Items.Add(Tray.Item(Text.TrayExit, false, true, Exit));
+            });
+            tray.Set(Tray.Gray, "Discord RTX VSR");
+            window.Closing += (s, e) =>
+            {
+                if (exiting) return;
+                e.Cancel = true;
+                window.Hide();
+                using (var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(Text.SettingsKey))
+                {
+                    if (key.GetValue("TrayHint") != null) return;
+                    key.SetValue("TrayHint", 1);
+                }
+                tray.Tell("Discord RTX VSR", Text.TrayHint);
+            };
+        }
+
+        void ShowSummary(Check c)
+        {
+            var color = new[] { Tray.Green, Tray.Gray, Tray.Yellow, Tray.Red }[(int)c.Level];
+            Find<TextBlock>("Headline").Text = c.Title;
+            Find<TextBlock>("HeadlineDetail").Text = c.Detail;
+            Find<System.Windows.Shapes.Ellipse>("Dot").Fill = new SolidColorBrush(Color.FromRgb(color.R, color.G, color.B));
+            tray.Set(color, c.Title + "\n" + c.Detail);
         }
 
         App(string baseDir)
@@ -109,15 +180,18 @@ namespace DiscordRtxVsr
                 await Task.Delay(1500);
                 copy.Content = Text.Copy;
             };
-            window.Loaded += async (s, e) =>
+            CreateTray();
+            window.IsVisibleChanged += async (s, e) => { if (window.IsVisible && snapshot != null && !busy) await Update(); };
+            Action watch = async () =>
             {
                 await Update();
                 // Bring the files of an older version up to date.
-                if (snapshot != null && snapshot.On.Module)
+                if (snapshot != null && snapshot.On.Patched)
                     try { await Task.Run(() => Framegen.Write(baseDir)); } catch (IOException x) { Trace.WriteLine(x); }
                 // Discord may be started or closed while the window is open.
-                while (true) { await Task.Delay(4000); if (!busy) await Update(); }
+                while (true) { await Task.Delay(window.IsVisible ? 4000 : 8000); if (!busy) await Update(); }
             };
+            window.Dispatcher.BeginInvoke(watch);
         }
 
         static object LoadXaml(string name)
@@ -169,8 +243,11 @@ namespace DiscordRtxVsr
             if (newCard) localize();
             checks.Children.Clear();
             foreach (var c in s.Checks) checks.Children.Add(Row(c));
+            ShowSummary(s.Summary);
             start.Visibility = s.Installs.Count > 0 && !s.ClassicRunning && !s.PhoenixRunning ? Visibility.Visible : Visibility.Collapsed;
             if (busy) return;
+            if (s.On.Patched && !s.On.Any && !s.ClassicRunning && !s.PhoenixRunning)
+                try { await Task.Run(() => Apply(baseDir, s.On)); } catch (Exception e) { Trace.WriteLine(e); }
             toggle.IsEnabled = framegen.IsEnabled = s.Installs.Any(i => i.AppDir != null);
             updating = true;
             var first = s.On.Vsr || s.On.Upscale != null;
@@ -223,17 +300,25 @@ namespace DiscordRtxVsr
                 var classic = snapshot.Installs.Where(i => i.AppDir != null).ToList();
                 var locked = classic.Where(i => Patcher.NeedsDiscordClosed(i.AppDir)).ToList();
                 var wasRunning = false;
+                // Only RTX VSR, and the very first switch, have to be there when Discord starts.
+                var needsStart = on.Vsr != snapshot.On.Vsr || !snapshot.On.Patched || (snapshot.ClassicRunning && !snapshot.Live);
+                if (!needsStart)
+                {
+                    await Task.Run(() => { Framegen.Write(baseDir); Framegen.WriteConfig(baseDir, on); });
+                    locked.Clear();
+                }
                 waiting = new CancellationTokenSource();
                 while (await Task.Run(() => locked.Any(Diagnostics.IsClassicRunning)))
                 {
                     wasRunning = true;
-                    state.Text = Text.Waiting;
+                    // The switch may have been flipped in the tray menu.
+                    if (state.Text != Text.Waiting) { state.Text = Text.Waiting; if (!window.IsVisible) Show(true); }
                     cancel.Visibility = Visibility.Visible;
                     await Task.Delay(700, waiting.Token);
                 }
                 cancel.Visibility = Visibility.Collapsed;
                 state.Text = Text.Working;
-                await Task.Run(() => Apply(baseDir, on));
+                if (needsStart) await Task.Run(() => Apply(baseDir, on));
                 if (wasRunning) StartDiscord();
             }
             catch (OperationCanceledException) { }
@@ -247,7 +332,7 @@ namespace DiscordRtxVsr
 
         public static void Apply(string baseDir, Features on)
         {
-            if (on.Module) Framegen.Write(baseDir);
+            if (on.Any) { Framegen.Write(baseDir); Framegen.WriteConfig(baseDir, on); }
             foreach (var install in DiscordInstall.FindAll(baseDir).Where(i => i.AppDir != null))
                 Patcher.Apply(install.AppDir, on, Framegen.MainFile(baseDir));
         }

@@ -25,9 +25,11 @@ namespace DiscordRtxVsr
         public bool Rtx;
         public string Method;           // the chosen upscaler: vsr, or the kind of network
         public bool ClassicRunning;
+        public bool Live;               // the running Discord takes new settings without a restart
         public bool PhoenixRunning;
         public bool? Active;            // feature is on in the running video process, null if it is not running
         public List<Check> Checks = new List<Check>();
+        public Check Summary;           // all of it in one line, for the window's head and the tray icon
     }
 
     static class Diagnostics
@@ -47,8 +49,9 @@ namespace DiscordRtxVsr
             var gpus = Gpus();
             var s = new Snapshot { Installs = DiscordInstall.FindAll(baseDir), Rtx = gpus.Any(IsRtx) };
             var classic = s.Installs.Where(i => i.AppDir != null).ToList();
-            var states = classic.Select(i => Patcher.Read(i.AppDir)).ToList();
+            var states = classic.Select(i => Patcher.Read(i.AppDir, Framegen.MainFile(baseDir))).ToList();
             s.On = new Features { Vsr = states.Count > 0 && states.All(f => f.Vsr), Framegen = states.Count > 0 && states.All(f => f.Framegen),
+                Patched = states.Count > 0 && states.All(f => f.Patched),
                 Upscale = states.Count > 0 && states.All(f => f.Upscale == states[0].Upscale) ? states[0].Upscale : null };
             s.Method = s.On.Vsr ? "vsr" : s.On.Upscale ?? SavedMethod(s.Rtx);
             var running = new List<int>();
@@ -67,8 +70,9 @@ namespace DiscordRtxVsr
 
             s.Checks.Add(ClientCheck(s, classic));
             var status = Framegen.Read(baseDir, running);
+            s.Live = status != null && status.live;
             if (classic.Count > 0) s.Checks.Add(s.Method == "vsr" ? ModCheck(s) : UpscaleCheck(s, status));
-            var framegen = FramegenCheck(s, status != null && status.options.framegen ? status : null);
+            var framegen = FramegenCheck(s, status);
             if (framegen != null) s.Checks.Add(framegen);
             s.Checks.Add(GpuCheck(gpus));
             if (s.Method == "vsr") s.Checks.Add(DriverCheck());
@@ -77,7 +81,23 @@ namespace DiscordRtxVsr
             if (HardwareAccelerationOff())
                 s.Checks.Add(new Check(Level.Error, Text.NoAcceleration, Text.NoAccelerationDetail));
             s.Checks.Add(new Check(Level.Info, string.Format(Text.Screen, ScreenSizes()), Text.ScreenDetail));
+            s.Summary = Summarize(s, classic, status);
             return s;
+        }
+
+        static Check Summarize(Snapshot s, List<DiscordInstall> classic, Framegen.Status status)
+        {
+            if (classic.Count == 0 || (s.PhoenixRunning && !s.ClassicRunning)) return new Check(Level.Error, Text.StProblem, s.Checks[0].Title);
+            var first = s.On.Vsr || s.On.Upscale != null;
+            var stream = status == null || !status.options.framegen ? null : status.streams.FirstOrDefault(f => f.@in > 0 && !f.slow);
+            var detail = (s.Method == "vsr" ? "RTX VSR" : Text.UpToggle) + ": " + (first ? Text.On : Text.Off).ToLower() + " · " +
+                Text.FgToggle + ": " + (s.On.Framegen && stream != null ? stream.@in + " → " + stream.@out + " FPS" : (s.On.Framegen ? Text.On : Text.Off).ToLower());
+            if (!s.On.Any) return s.Active == true ? new Check(Level.Warning, Text.ModOffRestart, Text.RestartDetail) : new Check(Level.Info, Text.ModOff, detail);
+            if (!s.ClassicRunning) return new Check(Level.Info, Text.StClosed, detail);
+            if ((s.On.Vsr && s.Active == false) || ((s.On.Framegen || s.On.Upscale != null) && status == null))
+                return new Check(Level.Warning, Text.StRestart, detail);
+            if (status != null && status.error != null) return new Check(Level.Error, Text.StProblem, status.error);
+            return new Check(Level.Ok, Text.StWorking, detail);
         }
 
         static Check ClientCheck(Snapshot s, List<DiscordInstall> classic)
@@ -104,11 +124,8 @@ namespace DiscordRtxVsr
 
         static Check UpscaleCheck(Snapshot s, Framegen.Status status)
         {
-            var running = status == null || string.IsNullOrEmpty(status.options.upscale) ? null : status.options.upscale;
-            var live = running != null && (s.On.Upscale == null || running == s.On.Upscale);
-            if (s.On.Upscale == null)
-                return live ? new Check(Level.Warning, Text.ModOffRestart, Text.RestartDetail) : new Check(Level.Info, Text.ModOff, Text.ModOffDetail);
-            if (!live)
+            if (s.On.Upscale == null) return new Check(Level.Info, Text.ModOff, Text.ModOffDetail);
+            if (status == null)
                 return s.ClassicRunning
                     ? new Check(Level.Warning, Text.ModNeedsRestart, Text.RestartDetail)
                     : new Check(Level.Ok, Text.UpReady, Text.UpReadyDetail);
@@ -122,13 +139,13 @@ namespace DiscordRtxVsr
 
         static Check FramegenCheck(Snapshot s, Framegen.Status status)
         {
-            if (!s.On.Framegen) return status == null ? null : new Check(Level.Warning, Text.FgRestart, Text.RestartDetail);
+            if (!s.On.Framegen) return null;
             if (status == null)
                 return s.ClassicRunning
                     ? new Check(Level.Warning, Text.FgRestart, Text.RestartDetail)
                     : new Check(Level.Ok, Text.FgReady, Text.FgReadyDetail);
             if (status.error != null) return new Check(Level.Error, Text.FgError, status.error);
-            var stream = status.streams.FirstOrDefault(f => f.@in > 0);
+            var stream = status.options.framegen ? status.streams.FirstOrDefault(f => f.@in > 0) : null;
             if (stream == null) return new Check(Level.Ok, Text.FgReady, Text.FgReadyDetail);
             return stream.slow
                 ? new Check(Level.Warning, Text.FgSlow, Text.FgSlowDetail)

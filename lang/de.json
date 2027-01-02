@@ -4,7 +4,7 @@
   "On": "Ein",
   "Off": "Aus",
   "Working": "Wird angewendet…",
-  "Waiting": "Beende Discord: Rechtsklick auf das Symbol im Infobereich → Beenden. Der Rest passiert von selbst.",
+  "Waiting": "Dafür muss Discord einmal neu starten. Beende es: Rechtsklick auf das Symbol im Infobereich → Beenden. Der Rest passiert von selbst.",
   "Cancel": "Abbrechen",
   "Checks": "PRÜFUNG",
   "Refresh": "Aktualisieren",
@@ -67,5 +67,14 @@
   "UpError": "Upscaling wurde beendet",
   "UpGames": "KI: Spiele",
   "UpMovies": "KI: Filme und Realvideo",
-  "UpAnime": "KI: Anime"
+  "UpAnime": "KI: Anime",
+  "StWorking": "Die Mod läuft",
+  "StClosed": "Die Mod ist an, Discord ist geschlossen",
+  "StRestart": "Starte Discord neu, damit die Mod läuft",
+  "StProblem": "Die Mod läuft nicht",
+  "TrayOpen": "Fenster öffnen",
+  "TrayHide": "Fenster ausblenden",
+  "TrayExit": "Programm schließen (die Mod bleibt an)",
+  "TrayHint": "Das Programm bleibt hier im Infobereich. Klicke auf das Symbol, um es wieder zu öffnen.",
+  "Autostart": "Mit Windows starten"
 }

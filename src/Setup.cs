@@ -53,8 +53,7 @@ namespace DiscordRtxVsr
             runOnce.Click += (s, e) =>
             {
                 var main = createMain();
-                Application.Current.MainWindow = main;
-                main.Show();
+                if (main != null) { Application.Current.MainWindow = main; main.Show(); }
                 window.Close();
             };
             return window;
@@ -68,7 +67,7 @@ namespace DiscordRtxVsr
                 try
                 {
                     if (!string.Equals(old.MainModule.FileName, Exe, StringComparison.OrdinalIgnoreCase)) continue;
-                    old.CloseMainWindow();
+                    if (!Instance.AskToExit(App.InstanceName)) old.CloseMainWindow();
                     old.WaitForExit(5000);
                 }
                 catch (Exception e) { Trace.WriteLine(e); }
@@ -92,16 +91,18 @@ namespace DiscordRtxVsr
         public static bool Remove(string baseDir, bool quiet)
         {
             if (!quiet && MessageBox.Show(Text.RemoveAsk, AppName, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return false;
+            Instance.AskToExit(App.InstanceName);
             try
             {
                 var locked = DiscordInstall.FindAll(baseDir)
-                    .Where(i => i.AppDir != null && Patcher.Read(i.AppDir).Any && Patcher.NeedsDiscordClosed(i.AppDir)).ToList();
+                    .Where(i => i.AppDir != null && (Patcher.Read(i.AppDir, Framegen.MainFile(baseDir)).Patched || Patcher.Read(i.AppDir, Framegen.MainFile(baseDir)).Vsr) && Patcher.NeedsDiscordClosed(i.AppDir)).ToList();
                 while (locked.Any(Diagnostics.IsClassicRunning))
                     if (quiet || MessageBox.Show(Text.RemoveClose, AppName, MessageBoxButton.OKCancel, MessageBoxImage.Information) != MessageBoxResult.OK) return false;
                 App.Apply(baseDir, new Features());
                 Framegen.Delete(baseDir);
                 File.Delete(StartLink);
                 File.Delete(DesktopLink);
+                Autostart = false;
                 Registry.CurrentUser.DeleteSubKey(UninstallKey, false);
                 Registry.CurrentUser.DeleteSubKey(Text.SettingsKey, false);
             }
@@ -116,6 +117,19 @@ namespace DiscordRtxVsr
                 Process.Start(new ProcessStartInfo("cmd.exe", "/c ping -n 3 127.0.0.1 >nul & del \"" + Exe + "\" & rmdir \"" + Dir + "\"")
                 { CreateNoWindow = true, UseShellExecute = false, WorkingDirectory = Path.GetTempPath() });
             return true;
+        }
+
+        const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run", RunName = "DiscordRTXVSR";
+
+        /// <summary>Starts only the tray icon with Windows. The mod itself works without this program.</summary>
+        public static bool Autostart
+        {
+            get { using (var key = Registry.CurrentUser.OpenSubKey(RunKey)) return key != null && key.GetValue(RunName) != null; }
+            set
+            {
+                using (var key = Registry.CurrentUser.CreateSubKey(RunKey))
+                    if (value) key.SetValue(RunName, "\"" + Exe + "\" --tray"); else key.DeleteValue(RunName, false);
+            }
         }
 
         static void CreateLink(string file)

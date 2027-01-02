@@ -4,7 +4,7 @@
   "On": "On",
   "Off": "Off",
   "Working": "Applying…",
-  "Waiting": "Quit Discord: right-click its tray icon → Quit. The rest happens by itself.",
+  "Waiting": "This needs one restart of Discord. Quit it: right-click its tray icon → Quit. The rest happens by itself.",
   "Cancel": "Cancel",
   "Checks": "CHECKS",
   "Refresh": "Refresh",
@@ -67,5 +67,14 @@
   "UpError": "Upscaling stopped",
   "UpGames": "AI: games",
   "UpMovies": "AI: films and live video",
-  "UpAnime": "AI: anime"
+  "UpAnime": "AI: anime",
+  "StWorking": "The mod is working",
+  "StClosed": "The mod is on, Discord is closed",
+  "StRestart": "Restart Discord to start the mod",
+  "StProblem": "The mod is not working",
+  "TrayOpen": "Open window",
+  "TrayHide": "Hide window",
+  "TrayExit": "Close the program (the mod stays on)",
+  "TrayHint": "The program stays here, next to the clock. Click the icon to open it again.",
+  "Autostart": "Start with Windows"
 }

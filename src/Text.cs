@@ -12,7 +12,10 @@ namespace DiscordRtxVsr
     /// <summary>Interface texts. Every field is filled from the key with the same name in lang/*.json.</summary>
     static class Text
     {
-        public const string SettingsKey = @"Software\DiscordRTXVSR";
+        // A test run on another folder (--root) keeps its own settings and leaves the user's alone.
+        // Not public: every public text field is filled from the language files.
+        internal static readonly string SettingsKey = @"Software\DiscordRTXVSR" +
+            (Array.IndexOf(Environment.GetCommandLineArgs(), "--root") >= 0 ? "-Test" : "");
         const string Prefix = "lang.", Suffix = ".json";
 
         public static string
@@ -23,7 +26,8 @@ namespace DiscordRtxVsr
             ModOffRestart, RestartDetail, GpuOk, TwoGpus, VsrOn, VsrOnDetail, VsrOff, VsrUnknown,
             VsrOffDetail, Battery, BatteryDetail, NoAcceleration, NoAccelerationDetail, Screen, ScreenDetail,
             FgToggle, FgHint, FgActive, FgReady, FgReadyDetail, FgSlow, FgSlowDetail, FgError, FgRestart,
-            UpToggle, UpGpu, UpReady, UpReadyDetail, UpActive, UpWeak, UpWeakDetail, UpError, UpGames, UpMovies, UpAnime;
+            UpToggle, UpGpu, UpReady, UpReadyDetail, UpActive, UpWeak, UpWeakDetail, UpError, UpGames, UpMovies, UpAnime,
+            StWorking, StClosed, StRestart, StProblem, TrayOpen, TrayHide, TrayExit, TrayHint, Autostart;
 
         /// <summary>Language code and its own name, for example "de" and "Deutsch".</summary>
         public static readonly List<KeyValuePair<string, string>> Languages = Assembly.GetExecutingAssembly()

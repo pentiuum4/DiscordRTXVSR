@@ -27,7 +27,9 @@ Pick **one** way.
 ### Program (plain Discord, Vencord)
 
 1. Download the ZIP from Releases, unpack it, run `DiscordRTXVSR-Setup.exe` and press **Install**.
-2. Turn on what you want. If Discord is running, the program asks you to quit it from the tray and then starts it again.
+2. Turn on what you want. The first time, and for RTX VSR, Discord has to restart: the program asks you to quit it from the tray and then starts it again.
+3. After that, frame generation and the AI upscalers switch on and off right away, even while you watch a stream.
+4. Closing the window leaves an icon next to the clock. Green means the mod is working, gray that it is off or Discord is closed, yellow that Discord has to be restarted, red that something is wrong. Click it to open the window, right-click it for the switches. The mod also works with the program closed.
 
 The program also checks your graphics card, NVIDIA settings and Discord, and tells you what is missing. To remove it, use Windows Settings → Apps. The mod is turned off as well.
 
@@ -42,7 +44,7 @@ To remove it, disable the plugin and restart Discord.
 
 ## Choosing the upscaler
 
-The list under the first switch has up to four upscalers. Changing it needs a restart of Discord.
+The list under the first switch has up to four upscalers. You can switch between the AI ones while a stream is playing. Switching to or from RTX VSR needs a restart of Discord.
 
 | Upscaler | Cards | Best for |
 | --- | --- | --- |

@@ -43,6 +43,7 @@ namespace DiscordRtxVsr
     struct Features
     {
         public bool Vsr, Framegen;
+        public bool Patched;            // the module is loaded when Discord starts
         public string Upscale;          // the kind of network: 3d, rl or an. Null is off
         public bool Module { get { return Framegen || Upscale != null; } }
         public bool Any { get { return Vsr || Module; } }
@@ -60,25 +61,37 @@ namespace DiscordRtxVsr
         const int SmallAsar = 10000;
         static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
 
-        const string FramegenMark = "/*framegen*/";
+        const string ModuleMark = "/*module*/", OldFramegenMark = "/*framegen*/";
 
-        /// <summary>What is switched on in this version of Discord.</summary>
-        public static Features Read(string appDir)
+        /// <summary>What Discord starts with. Frame generation and the AI upscaler are switched in config.json.</summary>
+        public static Features Read(string appDir, string moduleFile)
         {
             var res = Path.Combine(appDir, "resources");
             var file = FindLoader(res) ?? BetterDiscordIndex(res) ?? Path.Combine(res, "app.asar");
             var code = IsSmall(file) ? ReadShared(file) : "";
-            var upscale = Regex.Match(code, "\"upscale\":\"(\\w+)\"");
-            return new Features { Vsr = code.Contains("NvidiaVpSuperResolution"), Framegen = code.Contains(FramegenMark), Upscale = upscale.Success ? upscale.Groups[1].Value : null };
+            var old = code.Contains(OldFramegenMark) || code.Contains("\"upscale\":");
+            var on = new Features { Vsr = code.Contains("NvidiaVpSuperResolution"), Patched = old || code.Contains(ModuleMark) };
+            if (!on.Patched) return on;
+            var config = Framegen.ReadConfig(moduleFile);
+            if (config != null)
+            {
+                on.Framegen = config.framegen;
+                on.Upscale = string.IsNullOrEmpty(config.upscale) ? null : config.upscale;
+            }
+            else if (old)
+            {
+                // The first test versions kept the settings in the patch itself.
+                var upscale = Regex.Match(code, "\"upscale\":\"(\\w+)\"");
+                on.Framegen = code.Contains(OldFramegenMark);
+                on.Upscale = upscale.Success ? upscale.Groups[1].Value : null;
+            }
+            return on;
         }
 
-        static string Patch(Features on, string framegenFile)
+        static string Patch(Features on, string moduleFile)
         {
-            var vsr = Resource("patch.js").Replace(Mark, "").Trim();
-            var module = (on.Framegen ? FramegenMark : "") +
-                "try{require(" + new JavaScriptSerializer().Serialize(framegenFile) + ")(" +
-                new JavaScriptSerializer().Serialize(new { framegen = on.Framegen, upscale = on.Upscale ?? "" }) + ")}catch(e){console.error(\"[RTX FG]\",e)}";
-            return Mark + (on.Vsr ? vsr : "") + (on.Vsr && on.Module ? ";" : "") + (on.Module ? module : "") + Mark + "\n";
+            return Mark + (on.Vsr ? Resource("patch.js").Replace(Mark, "").Trim() + ";" : "") + ModuleMark +
+                "try{require(" + new JavaScriptSerializer().Serialize(moduleFile) + ")()}catch(e){console.error(\"[RTX FG]\",e)}" + Mark + "\n";
         }
 
         /// <summary>BetterDiscord starts from a plain file, everything else is locked while Discord runs.</summary>
@@ -88,9 +101,9 @@ namespace DiscordRtxVsr
             return FindLoader(res) != null || BetterDiscordIndex(res) == null;
         }
 
-        public static void Apply(string appDir, Features on, string framegenFile)
+        public static void Apply(string appDir, Features on, string moduleFile)
         {
-            if (on.Any) Install(appDir, Patch(on, framegenFile)); else Uninstall(appDir);
+            if (on.Any) Install(appDir, Patch(on, moduleFile)); else Uninstall(appDir);
         }
 
         static void Install(string appDir, string patch)

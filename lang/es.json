@@ -4,7 +4,7 @@
   "On": "Activado",
   "Off": "Desactivado",
   "Working": "Aplicando…",
-  "Waiting": "Cierra Discord: clic derecho en su icono de la bandeja → Salir. Lo demás se hace solo.",
+  "Waiting": "Para esto hay que reiniciar Discord una vez. Ciérralo: clic derecho en su icono de la bandeja → Salir. Lo demás se hace solo.",
   "Cancel": "Cancelar",
   "Checks": "COMPROBACIONES",
   "Refresh": "Actualizar",
@@ -67,5 +67,14 @@
   "UpError": "El escalado se detuvo",
   "UpGames": "IA: juegos",
   "UpMovies": "IA: películas y vídeo real",
-  "UpAnime": "IA: anime"
+  "UpAnime": "IA: anime",
+  "StWorking": "El mod funciona",
+  "StClosed": "El mod está activado, Discord está cerrado",
+  "StRestart": "Reinicia Discord para que el mod funcione",
+  "StProblem": "El mod no funciona",
+  "TrayOpen": "Abrir ventana",
+  "TrayHide": "Ocultar ventana",
+  "TrayExit": "Cerrar el programa (el mod sigue activado)",
+  "TrayHint": "El programa sigue aquí, en la bandeja. Haz clic en el icono para volver a abrirlo.",
+  "Autostart": "Iniciar con Windows"
 }
